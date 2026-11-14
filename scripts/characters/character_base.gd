@@ -56,6 +56,9 @@ func _ready() -> void:
 	add_to_group("fighters")
 	_apply_game_data_override()
 	_find_child_nodes()
+	# CombatStage asigna la dirección antes de _ready; el sprite aún no existía
+	# en la referencia cacheada. Sin esto P2 mira al lado opuesto a su hitbox.
+	set_facing(is_facing_right)
 	_initialize_stats()
 	_setup_state_machine()
 	_check_and_setup_ai()
@@ -157,6 +160,10 @@ func get_opponent() -> Node2D:
 
 ## Aplica empuje físico al personaje
 func apply_knockback(force: Vector2) -> void:
+	if current_health <= 0.0:
+		return
+	if state_machine and state_machine.current_state and state_machine.current_state.name == "KO":
+		return
 	velocity = force
 
 # ---------------------------------------------------------------------------
@@ -164,13 +171,15 @@ func apply_knockback(force: Vector2) -> void:
 # ---------------------------------------------------------------------------
 
 ## Aplica daño. Si está bloqueando, reduce al 50%.
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, attacker: Node = null) -> void:
 	if invulnerable:
 		return
 
 	var max_hp: float = data.max_health if data else 100.0
 	var effective: float = amount * 0.5 if is_blocked else amount
+	var health_before := current_health
 	current_health = maxf(0.0, current_health - effective)
+	_record_combat_hit_from(attacker, health_before - current_health)
 	emit_signal("health_changed", current_health, max_hp)
 
 	# Feedback visual de impacto (parpadeo rojo)
@@ -189,6 +198,16 @@ func take_damage(amount: float) -> void:
 	else:
 		if not is_blocked and state_machine and state_machine.current_state and state_machine.current_state.name != "KO":
 			state_machine.transition_to("Hurt")
+
+func _record_combat_hit_from(attacker: Node, applied_damage: float) -> void:
+	if not attacker or not is_instance_valid(attacker) or applied_damage <= 0.0:
+		return
+	var attacker_id = attacker.get("player_id")
+	if attacker_id == null:
+		return
+	var game_data := get_node_or_null("/root/GameData")
+	if game_data and game_data.has_method("record_combat_hit"):
+		game_data.record_combat_hit(int(attacker_id), applied_damage)
 
 ## Suma energía Ki/Chakra respetando el tope máximo y emite señal Observer
 func gain_energy(amount: float) -> void:

@@ -25,14 +25,14 @@ signal back_to_menu_requested()
 @export_group("Cuadrícula de Retratos")
 @export var show_empty_slots: bool = true ## Muestra casillas vacías (#2A2240) solo si es true
 @export var grid_columns: int = 4
-@export var grid_min_rows: int = 3
-@export var slot_size: float = 40.0
-@export var slot_gap: float = 6.0
+@export var grid_min_rows: int = 2
+@export var slot_size: float = 48.0
+@export var slot_gap: float = 5.0
 @export var slot_border_width: float = 3.0
 
 @export_group("Luchadores en Pantalla")
-@export var character_scale: Vector2 = Vector2(4.0, 4.0) ## Escala entera 4x
-@export var ground_y: float = 290.0                      ## Línea común horizontal donde apoyan los pies
+@export var character_scale: Vector2 = Vector2(3.0, 3.0) ## Escala de vista de selección
+@export var ground_y: float = 270.0                      ## Línea común horizontal donde apoyan los pies
 @export var feet_y_offset: float = 23.0                  ## Distancia centro-pies en sprites 68x68
 @export var p1_x: float = 110.0                          ## Centro X de P1
 @export var p2_x: float = 570.0                          ## Centro X de P2
@@ -49,7 +49,7 @@ signal back_to_menu_requested()
 @export var color_slot_bg: Color = Color(0.275, 0.188, 0.310)          ## #46304F Fondo casilla personaje
 @export var color_empty_slot: Color = Color(0.165, 0.133, 0.251)       ## #2A2240 Fondo casilla vacía
 @export var color_p1_cursor: Color = Color(1.0, 0.824, 0.247)         ## #FFD23F Cursor P1
-@export var color_p2_cursor: Color = Color(1.0, 1.0, 1.0)              ## #FFFFFF Cursor P2
+@export var color_p2_cursor: Color = Color("66d9ff")                  ## Celeste para J2
 
 # ---------------------------------------------------------------------------
 # Constantes del Canvas Base (680x400)
@@ -76,21 +76,17 @@ var _match_starting: bool = false
 
 # Modo de Oponente (VS Jugador / VS IA) y Selección de Mapa
 var _vs_ai_mode: bool = false
-var _btn_mode_toggle: Button = null
-var _btn_map_toggle: Button = null
+var _btn_mode_ai: Button = null
+var _btn_mode_local: Button = null
 var _lbl_mode_hint: Label = null
-
-const MAP_OPTIONS: Array[Dictionary] = [
-	{"id": "valle_del_fin", "name": "VALLE DEL FIN"},
-	{"id": "torneo", "name": "TORNEO ARTES MARCIALES"},
-	{"id": "dimension_ecos", "name": "DIMENSIÓN DE LOS ECOS"},
-]
 
 # Nodos de Luchadores y UI
 var _p1_container: Control = null
 var _p2_container: Control = null
 var _p1_sprite: AnimatedSprite2D = null
 var _p2_sprite: AnimatedSprite2D = null
+var _p1_backdrop: TextureRect = null
+var _p2_backdrop: TextureRect = null
 var _p1_name_label: Label = null
 var _p2_name_label: Label = null
 var _p1_stat_bars: Dictionary = {}
@@ -99,6 +95,10 @@ var _badge_j1: PanelContainer = null
 var _badge_j2: PanelContainer = null
 var _lbl_j1_status: Label = null
 var _lbl_j2_status: Label = null
+var _matchup_p1_name: Label = null
+var _matchup_p2_name: Label = null
+var _matchup_p1_form: Label = null
+var _matchup_p2_form: Label = null
 var _p1_cursor_draw: Control = null
 var _p2_cursor_draw: Control = null
 
@@ -130,15 +130,17 @@ func _ready() -> void:
 	_build_layer_4_name_and_stats()
 	_build_layer_5_grid()
 	_build_layer_6_status_badges()
+	_build_matchup_card()
 	_build_layer_mode_toggle()
 	_build_layer_7_bottom_bar()
 	_setup_audio_players()
 
 	_rescale_canvas()
 
-	# Configurar posiciones iniciales (P1 en 0 = Goku, P2 en 1 = Naruto)
-	_p1_index = 0
-	_p2_index = 1 if _slots.size() > 1 else 0
+	# Recuperar luchadores si se regresó desde el selector de mapa.
+	var gdata := get_node_or_null("/root/GameData")
+	_p1_index = _find_character_slot(gdata.player1_data.id) if gdata and gdata.player1_data else 0
+	_p2_index = _find_character_slot(gdata.player2_data.id) if gdata and gdata.player2_data else (1 if _slots.size() > 1 else 0)
 	_update_cursors_visuals()
 	_update_p1_display()
 	_update_p2_display()
@@ -198,6 +200,7 @@ func _load_available_characters() -> void:
 			gdata.all_characters = _characters.duplicate()
 
 	# Orden prioritario: Goku, luego Naruto, luego Madara, luego Vegetto, luego el resto por ID
+	_characters = _characters.filter(func(character: CharacterData) -> bool: return character.id != "dummy")
 	_characters.sort_custom(func(a, b):
 		if a.id == "goku": return true
 		if b.id == "goku": return false
@@ -223,53 +226,30 @@ func _build_layer_1_background() -> void:
 	_bg_canvas.draw.connect(_on_draw_background)
 
 func _on_draw_background() -> void:
-	# 1. Fondo base púrpura para J2 (#3A2F55)
-	_bg_canvas.draw_rect(Rect2(0, 0, BASE_W, BASE_H), color_bg_purple)
+	_bg_canvas.draw_rect(Rect2(0, 0, BASE_W, BASE_H), Color("171521"))
+	_bg_canvas.draw_rect(Rect2(0, 0, BASE_W, 72), Color("100f18"))
+	_bg_canvas.draw_rect(Rect2(0, 71, BASE_W, 1), Color("393344"))
 
-	# Tramado de puntos halftone púrpura claro (#4A3D6B) en la mitad derecha
-	var step: float = 12.0
-	var dot_radius: float = 1.5
-	for y in range(6, int(BASE_H), int(step)):
-		var offset_x: float = 6.0 if (int(y / step) % 2 == 1) else 0.0
-		# Inicio en el borde diagonal: x_edge = 300 - 60 * (y / 400)
-		var edge_x: float = 300.0 - 60.0 * (float(y) / BASE_H)
-		for x in range(int(edge_x + 10.0 + offset_x), int(BASE_W - 4), int(step)):
-			_bg_canvas.draw_circle(Vector2(x, y), dot_radius, color_bg_dots)
+	# Paneles simétricos para ambos jugadores y una placa dedicada a la cuadrícula.
+	_bg_canvas.draw_rect(Rect2(14, 76, 205, 201), Color("211a26"))
+	_bg_canvas.draw_rect(Rect2(14, 76, 205, 201), Color("a95d31"), false, 2.0)
+	_bg_canvas.draw_rect(Rect2(461, 76, 205, 201), Color("1c202d"))
+	_bg_canvas.draw_rect(Rect2(461, 76, 205, 201), Color("438aa7"), false, 2.0)
+	_bg_canvas.draw_rect(Rect2(226, 76, 228, 201), Color("1e1a29"))
+	_bg_canvas.draw_rect(Rect2(226, 76, 228, 201), Color("494354"), false, 2.0)
 
-	# 2. Panel diagonal naranja de J1: (0,0) -> (300,0) -> (240,400) -> (0,400)
-	var pts_panel := PackedVector2Array([
-		Vector2(0, 0),
-		Vector2(300, 0),
-		Vector2(240, BASE_H),
-		Vector2(0, BASE_H)
-	])
-	_bg_canvas.draw_colored_polygon(pts_panel, color_panel_orange)
+	var font: Font = ThemeDB.fallback_font
+	_bg_canvas.draw_rect(Rect2(14, 76, 205, 5), Color("f28c28"))
+	_bg_canvas.draw_rect(Rect2(461, 76, 205, 5), color_p2_cursor)
+	_bg_canvas.draw_string(font, Vector2(25, 98), "JUGADOR 1", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("f4eee5"))
+	_bg_canvas.draw_string(font, Vector2(472, 98), "JUGADOR 2", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("f4eee5"))
 
-	# Tramado halftone naranja (#D9731A) dentro de la mitad izquierda
-	for y in range(6, int(BASE_H), int(step)):
-		var edge_x: float = 300.0 - 60.0 * (float(y) / BASE_H)
-		var offset_x: float = 6.0 if (int(y / step) % 2 == 1) else 0.0
-		for x in range(int(offset_x + 6), int(edge_x - 6), int(step)):
-			_bg_canvas.draw_circle(Vector2(x, y), dot_radius, color_dot_pattern)
-
-	# 3. Franjas diagonales en el borde divisorio
-	# Franja negra #151515 (~8 px)
-	var pts_black := PackedVector2Array([
-		Vector2(300, 0),
-		Vector2(308, 0),
-		Vector2(248, BASE_H),
-		Vector2(240, BASE_H)
-	])
-	_bg_canvas.draw_colored_polygon(pts_black, color_stripe_black)
-
-	# Franja amarilla #FFD23F (~8 px)
-	var pts_yellow := PackedVector2Array([
-		Vector2(308, 0),
-		Vector2(316, 0),
-		Vector2(256, BASE_H),
-		Vector2(248, BASE_H)
-	])
-	_bg_canvas.draw_colored_polygon(pts_yellow, color_stripe_yellow)
+	# Puntos discretos en los bordes conservan el lenguaje de cómic del juego.
+	for y in range(118, 270, 16):
+		for x in range(28, 205, 16):
+			_bg_canvas.draw_circle(Vector2(x, y), 0.8, Color(0.95, 0.48, 0.22, 0.20))
+		for x in range(475, 652, 16):
+			_bg_canvas.draw_circle(Vector2(x, y), 0.8, Color(0.35, 0.76, 0.95, 0.20))
 
 # ---------------------------------------------------------------------------
 # CAPA 2: Banner de Título ("Elige tu luchador")
@@ -277,18 +257,18 @@ func _on_draw_background() -> void:
 func _build_layer_2_title_banner() -> void:
 	var banner := Control.new()
 	banner.name = "Layer2_TitleBanner"
-	banner.position = Vector2(215.0, 14.0)
-	banner.size = Vector2(250.0, 42.0)
+	banner.position = Vector2(165.0, 45.0)
+	banner.size = Vector2(350.0, 27.0)
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(banner)
 
 	banner.draw.connect(func():
-		var w: float = 250.0
-		var h: float = 40.0
+		var w: float = 350.0
+		var h: float = 25.0
 		var pts := PackedVector2Array([
 			Vector2(14.0, 0.0),
 			Vector2(w, 0.0),
-			Vector2(w - 14.0, h),
+		Vector2(w - 14.0, h),
 			Vector2(0.0, h)
 		])
 		banner.draw_colored_polygon(pts, color_stripe_yellow)
@@ -298,22 +278,31 @@ func _build_layer_2_title_banner() -> void:
 			Vector2(w, 0.0),
 			Vector2(w - 14.0, h),
 			Vector2(0.0, h),
-			Vector2(14.0, 0.0)
+		Vector2(14.0, 0.0)
 		])
 		banner.draw_polyline(outline, color_stripe_black, 3.0)
 	)
 
 	var lbl := Label.new()
 	lbl.name = "TitleText"
-	lbl.text = "Elige tu luchador"
+	lbl.text = "SELECTOR DE LUCHADORES"
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-	lbl.add_theme_font_size_override("font_size", 22)
-	lbl.add_theme_color_override("font_color", Color(0.08, 0.08, 0.08))
+	lbl.add_theme_font_size_override("font_size", 16)
+	lbl.add_theme_color_override("font_color", Color("171521"))
 	if _italic_font:
 		lbl.add_theme_font_override("font", _italic_font)
 	banner.add_child(lbl)
+
+	var logo := Sprite2D.new()
+	logo.name = "DragonBallEcosLogo"
+	logo.texture = load("res://assets/ui/menu/logo_dragon_ball_ecos.png") as Texture2D if ResourceLoader.exists("res://assets/ui/menu/logo_dragon_ball_ecos.png") else null
+	logo.centered = true
+	logo.position = Vector2(340.0, 22.0)
+	logo.scale = Vector2(0.072, 0.072)
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_content.add_child(logo)
 
 # ---------------------------------------------------------------------------
 # CAPA 3: Luchadores Grandes en Pantalla (P1 y P2)
@@ -330,6 +319,8 @@ func _build_layer_3_fighters() -> void:
 	_p1_container.position = Vector2(p1_x, 0.0)
 	_p1_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fighters_holder.add_child(_p1_container)
+	_p1_backdrop = _create_character_backdrop(Vector2(-96.0, 94.0), Color(1.0, 0.70, 0.45, 0.30))
+	_p1_container.add_child(_p1_backdrop)
 
 	_p1_sprite = AnimatedSprite2D.new()
 	_p1_sprite.name = "P1_FighterSprite"
@@ -345,6 +336,8 @@ func _build_layer_3_fighters() -> void:
 	_p2_container.position = Vector2(p2_x, 0.0)
 	_p2_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fighters_holder.add_child(_p2_container)
+	_p2_backdrop = _create_character_backdrop(Vector2(-96.0, 94.0), Color(0.45, 0.82, 1.0, 0.30))
+	_p2_container.add_child(_p2_backdrop)
 
 	_p2_sprite = AnimatedSprite2D.new()
 	_p2_sprite.name = "P2_FighterSprite"
@@ -362,6 +355,27 @@ func _build_layer_3_fighters() -> void:
 	tw.tween_property(_p1_container, "position:y", 0.0, breath_cycle_time).set_trans(Tween.TRANS_SINE)
 	tw.parallel().tween_property(_p2_container, "position:y", 0.0, breath_cycle_time).set_trans(Tween.TRANS_SINE)
 
+func _create_character_backdrop(pos: Vector2, tint: Color) -> TextureRect:
+	var art := TextureRect.new()
+	art.position = pos
+	art.size = Vector2(192.0, 180.0)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	art.modulate = tint
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return art
+
+func _set_character_backdrop(art: TextureRect, character_id: String, visible_art: bool) -> void:
+	if not art:
+		return
+	var banner_id := character_id
+	if not ["goku", "naruto", "madara", "vegetto"].has(banner_id):
+		banner_id = "goku"
+	var path := "res://assets/ui/menu/banner_%s.png" % banner_id
+	art.texture = load(path) if ResourceLoader.exists(path) else null
+	art.visible = visible_art and art.texture != null
+
 # ---------------------------------------------------------------------------
 # CAPA 4: Banners de Nombre y Tres Barras de Stats (Vida, Vel., Daño)
 # ---------------------------------------------------------------------------
@@ -369,9 +383,13 @@ func _build_layer_4_name_and_stats() -> void:
 	# --- JUGADOR 1 (Izquierda) ---
 	var p1_panel := Control.new()
 	p1_panel.name = "P1_StatsPanel"
-	p1_panel.position = Vector2(16.0, 292.0)
-	p1_panel.size = Vector2(180.0, 76.0)
+	p1_panel.position = Vector2(16.0, 284.0)
+	p1_panel.size = Vector2(180.0, 82.0)
 	p1_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p1_panel.draw.connect(func():
+		p1_panel.draw_rect(Rect2(0, 0, 180, 82), Color("211a26"))
+		p1_panel.draw_rect(Rect2(0, 0, 180, 82), Color("a95d31"), false, 2.0)
+	)
 	_content.add_child(p1_panel)
 
 	# Banner amarillo con nombre
@@ -379,7 +397,7 @@ func _build_layer_4_name_and_stats() -> void:
 	p1_name_banner.size = Vector2(175.0, 26.0)
 	p1_panel.add_child(p1_name_banner)
 	p1_name_banner.draw.connect(func():
-		_draw_slanted_banner(p1_name_banner, 175.0, 26.0, color_stripe_yellow, color_stripe_black, 3.0)
+		_draw_slanted_banner(p1_name_banner, 175.0, 26.0, Color("f28c28"), color_stripe_black, 3.0)
 	)
 
 	_p1_name_label = Label.new()
@@ -393,16 +411,21 @@ func _build_layer_4_name_and_stats() -> void:
 	p1_name_banner.add_child(_p1_name_label)
 
 	# Barras de stats
-	_p1_stat_bars["health"] = _create_stat_row(p1_panel, Vector2(6.0, 32.0), "Vida")
-	_p1_stat_bars["speed"]  = _create_stat_row(p1_panel, Vector2(6.0, 46.0), "Vel.")
-	_p1_stat_bars["damage"] = _create_stat_row(p1_panel, Vector2(6.0, 60.0), "Daño")
+	_p1_stat_bars["health"] = _create_stat_row(p1_panel, Vector2(6.0, 30.0), "Vida", Color("f28c28"))
+	_p1_stat_bars["speed"]  = _create_stat_row(p1_panel, Vector2(6.0, 42.0), "Vel.", Color("f28c28"))
+	_p1_stat_bars["damage"] = _create_stat_row(p1_panel, Vector2(6.0, 54.0), "Daño", Color("f28c28"))
+	_p1_stat_bars["ki"] = _create_stat_row(p1_panel, Vector2(6.0, 66.0), "Ki", Color("f28c28"))
 
 	# --- JUGADOR 2 (Derecha) ---
 	var p2_panel := Control.new()
 	p2_panel.name = "P2_StatsPanel"
-	p2_panel.position = Vector2(484.0, 292.0)
-	p2_panel.size = Vector2(180.0, 76.0)
+	p2_panel.position = Vector2(484.0, 284.0)
+	p2_panel.size = Vector2(180.0, 82.0)
 	p2_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p2_panel.draw.connect(func():
+		p2_panel.draw_rect(Rect2(0, 0, 180, 82), Color("1c202d"))
+		p2_panel.draw_rect(Rect2(0, 0, 180, 82), Color("438aa7"), false, 2.0)
+	)
 	_content.add_child(p2_panel)
 
 	# Banner amarillo con nombre
@@ -410,7 +433,7 @@ func _build_layer_4_name_and_stats() -> void:
 	p2_name_banner.size = Vector2(175.0, 26.0)
 	p2_panel.add_child(p2_name_banner)
 	p2_name_banner.draw.connect(func():
-		_draw_slanted_banner(p2_name_banner, 175.0, 26.0, color_stripe_yellow, color_stripe_black, 3.0)
+		_draw_slanted_banner(p2_name_banner, 175.0, 26.0, color_p2_cursor, color_stripe_black, 3.0)
 	)
 
 	_p2_name_label = Label.new()
@@ -424,9 +447,10 @@ func _build_layer_4_name_and_stats() -> void:
 	p2_name_banner.add_child(_p2_name_label)
 
 	# Barras de stats
-	_p2_stat_bars["health"] = _create_stat_row(p2_panel, Vector2(6.0, 32.0), "Vida")
-	_p2_stat_bars["speed"]  = _create_stat_row(p2_panel, Vector2(6.0, 46.0), "Vel.")
-	_p2_stat_bars["damage"] = _create_stat_row(p2_panel, Vector2(6.0, 60.0), "Daño")
+	_p2_stat_bars["health"] = _create_stat_row(p2_panel, Vector2(6.0, 30.0), "Vida", color_p2_cursor)
+	_p2_stat_bars["speed"]  = _create_stat_row(p2_panel, Vector2(6.0, 42.0), "Vel.", color_p2_cursor)
+	_p2_stat_bars["damage"] = _create_stat_row(p2_panel, Vector2(6.0, 54.0), "Daño", color_p2_cursor)
+	_p2_stat_bars["ki"] = _create_stat_row(p2_panel, Vector2(6.0, 66.0), "Ki", color_p2_cursor)
 
 func _draw_slanted_banner(c: Control, w: float, h: float, fill_col: Color, border_col: Color, border_w: float) -> void:
 	var pts := PackedVector2Array([
@@ -445,7 +469,7 @@ func _draw_slanted_banner(c: Control, w: float, h: float, fill_col: Color, borde
 	])
 	c.draw_polyline(outline, border_col, border_w)
 
-func _create_stat_row(parent: Control, pos: Vector2, title: String) -> Control:
+func _create_stat_row(parent: Control, pos: Vector2, title: String, fill_color: Color = Color("ffd23f")) -> Control:
 	var row := Control.new()
 	row.position = pos
 	row.size = Vector2(170.0, 12.0)
@@ -478,9 +502,9 @@ func _create_stat_row(parent: Control, pos: Vector2, title: String) -> Control:
 		var r: float = clampf(bar_canvas.get_meta("ratio", 0.5), 0.0, 1.0)
 		# Fondo oscuro
 		bar_canvas.draw_rect(Rect2(0, 0, bw, bh), color_stripe_black)
-		# Relleno amarillo plano sin degradados
+		# Relleno plano identificado con el jugador.
 		if r > 0.0:
-			bar_canvas.draw_rect(Rect2(1, 1, (bw - 2.0) * r, bh - 2.0), color_stripe_yellow)
+			bar_canvas.draw_rect(Rect2(1, 1, (bw - 2.0) * r, bh - 2.0), fill_color)
 	)
 
 	return bar_canvas
@@ -513,7 +537,7 @@ func _build_layer_5_grid() -> void:
 
 	var grid_w: float = grid_columns * slot_size + (grid_columns - 1) * slot_gap
 	var start_x: float = (BASE_W - grid_w) / 2.0
-	var start_y: float = 72.0
+	var start_y: float = 84.0
 
 	for i in range(total_slots):
 		var col: int = i % grid_columns
@@ -526,7 +550,7 @@ func _build_layer_5_grid() -> void:
 		slot_ctrl.size = Vector2(slot_size, slot_size)
 		_grid_container.add_child(slot_ctrl)
 
-		var slot_type := "empty"
+		var slot_type := "locked"
 		var char_data: CharacterData = null
 
 		if i < char_count:
@@ -568,7 +592,8 @@ func _setup_slot_visuals(slot_info: Dictionary) -> void:
 	ctrl.draw.connect(func():
 		var s := slot_size
 		# Fondo de la casilla
-		var bg_col := color_slot_bg if type != "empty" else color_empty_slot
+		var is_locked := type == "locked" or (type == "char" and char_data and not _is_character_unlocked(char_data.id))
+		var bg_col := color_empty_slot if is_locked else color_slot_bg
 		ctrl.draw_rect(Rect2(0, 0, s, s), bg_col)
 
 		# Marco negro de 3 px
@@ -578,6 +603,10 @@ func _setup_slot_visuals(slot_info: Dictionary) -> void:
 		if type == "random":
 			var font: Font = _italic_font if _italic_font else ThemeDB.fallback_font
 			ctrl.draw_string(font, Vector2(13, 28), "?", HORIZONTAL_ALIGNMENT_CENTER, -1, 24, color_stripe_yellow)
+		elif type == "locked":
+			ctrl.draw_rect(Rect2(18, 25, 12, 10), Color("bcb2ca"))
+			ctrl.draw_rect(Rect2(21, 19, 6, 8), Color("bcb2ca"), false, 2.0)
+			ctrl.draw_circle(Vector2(24, 29), 1.5, Color("30273b"))
 	)
 
 	# Si es personaje, colocar su sprite / retrato enmarcado en el centro
@@ -592,7 +621,25 @@ func _setup_slot_visuals(slot_info: Dictionary) -> void:
 		if frames:
 			face_sprite.sprite_frames = frames
 			face_sprite.play("idle")
+		if not _is_character_unlocked(char_data.id):
+			face_sprite.modulate = Color(0.19, 0.16, 0.25, 0.92)
 		ctrl.add_child(face_sprite)
+		if not _is_character_unlocked(char_data.id):
+			var lock_overlay := Control.new()
+			lock_overlay.name = "LockedOverlay"
+			lock_overlay.size = Vector2(slot_size, slot_size)
+			lock_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			lock_overlay.draw.connect(func():
+				lock_overlay.draw_rect(Rect2(0, 0, slot_size, slot_size), Color(0.04, 0.03, 0.08, 0.48))
+				lock_overlay.draw_rect(Rect2(slot_size * 0.5 - 6, slot_size * 0.5 + 1, 12, 10), Color("c3b7d1"))
+				lock_overlay.draw_rect(Rect2(slot_size * 0.5 - 4, slot_size * 0.5 - 7, 8, 9), Color("c3b7d1"), false, 2.0)
+				lock_overlay.draw_circle(Vector2(slot_size * 0.5, slot_size * 0.5 + 5), 1.4, Color("30273b"))
+			)
+			ctrl.add_child(lock_overlay)
+
+func _is_character_unlocked(character_id: String) -> bool:
+	var gdata := get_node_or_null("/root/GameData")
+	return not gdata or not gdata.has_method("is_character_unlocked") or gdata.is_character_unlocked(character_id)
 
 func _on_draw_p1_cursor() -> void:
 	if _p1_index < 0 or _p1_index >= _slots.size():
@@ -605,6 +652,8 @@ func _on_draw_p1_cursor() -> void:
 		_p1_cursor_draw.draw_rect(Rect2(slot_pos.x - 2.0, slot_pos.y - 2.0, s + 4.0, s + 4.0), color_p1_cursor, false, 3.0)
 	else:
 		_p1_cursor_draw.draw_rect(Rect2(slot_pos.x - 1.0, slot_pos.y - 1.0, s + 2.0, s + 2.0), color_p1_cursor, false, 3.0)
+	_p1_cursor_draw.draw_rect(Rect2(slot_pos.x + 2.0, slot_pos.y + 2.0, 15.0, 10.0), color_p1_cursor)
+	_p1_cursor_draw.draw_string(_italic_font if _italic_font else ThemeDB.fallback_font, slot_pos + Vector2(3.0, 10.0), "J1", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("171521"))
 
 func _on_draw_p2_cursor() -> void:
 	if _p2_index < 0 or _p2_index >= _slots.size():
@@ -617,6 +666,8 @@ func _on_draw_p2_cursor() -> void:
 		_p2_cursor_draw.draw_rect(Rect2(slot_pos.x + 2.0, slot_pos.y + 2.0, s - 4.0, s - 4.0), color_p2_cursor, false, 2.5)
 	else:
 		_p2_cursor_draw.draw_rect(Rect2(slot_pos.x - 1.0, slot_pos.y - 1.0, s + 2.0, s + 2.0), color_p2_cursor, false, 3.0)
+	_p2_cursor_draw.draw_rect(Rect2(slot_pos.x + s - 17.0, slot_pos.y + 2.0, 15.0, 10.0), color_p2_cursor)
+	_p2_cursor_draw.draw_string(_italic_font if _italic_font else ThemeDB.fallback_font, slot_pos + Vector2(s - 16.0, 10.0), "J2", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("171521"))
 
 # ---------------------------------------------------------------------------
 # CAPA 6: Etiquetas de Estado ("J1 eligiendo" / "J2 listo")
@@ -624,7 +675,7 @@ func _on_draw_p2_cursor() -> void:
 func _build_layer_6_status_badges() -> void:
 	var status_container := Control.new()
 	status_container.name = "Layer6_StatusBadges"
-	status_container.position = Vector2(245.0, 222.0)
+	status_container.position = Vector2(245.0, 200.0)
 	status_container.size = Vector2(190.0, 26.0)
 	status_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(status_container)
@@ -699,18 +750,83 @@ func _update_badges_appearance() -> void:
 			_lbl_j2_status.add_theme_color_override("font_color", color_stripe_yellow)
 	else:
 		if _p2_ready:
-			b2.bg_color = Color(1.0, 1.0, 1.0)
+			b2.bg_color = color_p2_cursor
 			b2.border_color = color_stripe_black
 			b2.set_border_width_all(1)
 			_lbl_j2_status.text = "J2 listo"
 			_lbl_j2_status.add_theme_color_override("font_color", color_stripe_black)
 		else:
 			b2.bg_color = color_stripe_black
-			b2.border_color = Color(1.0, 1.0, 1.0)
+			b2.border_color = color_p2_cursor
 			b2.set_border_width_all(2)
 			_lbl_j2_status.text = "J2 eligiendo"
-			_lbl_j2_status.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+			_lbl_j2_status.add_theme_color_override("font_color", color_p2_cursor)
 	_badge_j2.add_theme_stylebox_override("panel", b2)
+
+func _build_matchup_card() -> void:
+	var card := Control.new()
+	card.name = "MatchupCard"
+	card.position = Vector2(229.0, 235.0)
+	card.size = Vector2(222.0, 48.0)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.draw.connect(func():
+		card.draw_rect(Rect2(0, 0, 222, 48), Color("17131f"))
+		card.draw_rect(Rect2(0, 0, 222, 48), Color("59496c"), false, 2.0)
+		card.draw_rect(Rect2(1, 1, 109, 3), Color("f28c28"))
+		card.draw_rect(Rect2(112, 1, 109, 3), color_p2_cursor)
+		card.draw_line(Vector2(111, 22), Vector2(111, 45), Color("4c4358"), 1.0)
+	)
+	_content.add_child(card)
+	_matchup_p1_name = _create_matchup_label("GOKU", Vector2(8, 7), Vector2(92, 16), Color("f28c28"), 10)
+	_matchup_p1_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card.add_child(_matchup_p1_name)
+	var vs_label := _create_matchup_label("VS", Vector2(101, 7), Vector2(20, 16), Color("f4eee5"), 8)
+	vs_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(vs_label)
+	_matchup_p2_name = _create_matchup_label("NARUTO", Vector2(122, 7), Vector2(92, 16), color_p2_cursor, 10)
+	_matchup_p2_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	card.add_child(_matchup_p2_name)
+	_matchup_p1_form = _create_matchup_label("SUPER SAIYAJIN", Vector2(8, 27), Vector2(98, 13), Color("c4b9d1"), 7)
+	_matchup_p1_form.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card.add_child(_matchup_p1_form)
+	_matchup_p2_form = _create_matchup_label("MODO SABIO", Vector2(116, 27), Vector2(98, 13), Color("c4b9d1"), 7)
+	_matchup_p2_form.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	card.add_child(_matchup_p2_form)
+
+func _create_matchup_label(value: String, pos: Vector2, label_size: Vector2, color: Color, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.position = pos
+	label.size = label_size
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _italic_font:
+		label.add_theme_font_override("font", _italic_font)
+	return label
+
+func _refresh_matchup_card() -> void:
+	if not _matchup_p1_name or not _matchup_p2_name:
+		return
+	var slot_one: Dictionary = _slots[_p1_index]
+	var slot_two: Dictionary = _slots[_p2_index]
+	_update_matchup_side(slot_one, _matchup_p1_name, _matchup_p1_form)
+	_update_matchup_side(slot_two, _matchup_p2_name, _matchup_p2_form)
+
+func _update_matchup_side(slot: Dictionary, name_label: Label, form_label: Label) -> void:
+	if slot.get("type") == "char" and slot.get("data") and _is_character_unlocked(slot["data"].id):
+		name_label.text = slot["data"].display_name.to_upper()
+		form_label.text = slot["data"].transform_name.to_upper()
+	elif slot.get("type") == "char":
+		name_label.text = "BLOQUEADO"
+		form_label.text = "DESBLOQUEA ESTE LUCHADOR"
+	elif slot.get("type") == "random":
+		name_label.text = "ALEATORIO"
+		form_label.text = "PERSONAJE SORPRESA"
+	else:
+		name_label.text = "SIN SELECCIÓN"
+		form_label.text = "ELIGE UN LUCHADOR"
 
 # ---------------------------------------------------------------------------
 # Botones Selectores de Modo y Escenario
@@ -718,36 +834,23 @@ func _update_badges_appearance() -> void:
 func _build_layer_mode_toggle() -> void:
 	var mode_container := Control.new()
 	mode_container.name = "Layer_ModeToggle"
-	mode_container.position = Vector2(230.0, 240.0)
+	mode_container.position = Vector2(230.0, 292.0)
 	mode_container.size = Vector2(220.0, 60.0)
 	_content.add_child(mode_container)
 
-	_btn_mode_toggle = Button.new()
-	_btn_mode_toggle.size = Vector2(220.0, 21.0)
-	_btn_mode_toggle.position = Vector2(0.0, 0.0)
-	_btn_mode_toggle.focus_mode = Control.FOCUS_NONE
-	_btn_mode_toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_btn_mode_toggle.pressed.connect(_toggle_vs_ai_mode)
-	if _italic_font:
-		_btn_mode_toggle.add_theme_font_override("font", _italic_font)
-	_btn_mode_toggle.add_theme_font_size_override("font_size", 11)
-	mode_container.add_child(_btn_mode_toggle)
-
-	_btn_map_toggle = Button.new()
-	_btn_map_toggle.size = Vector2(220.0, 21.0)
-	_btn_map_toggle.position = Vector2(0.0, 23.0)
-	_btn_map_toggle.focus_mode = Control.FOCUS_NONE
-	_btn_map_toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_btn_map_toggle.pressed.connect(_toggle_map)
-	if _italic_font:
-		_btn_map_toggle.add_theme_font_override("font", _italic_font)
-	_btn_map_toggle.add_theme_font_size_override("font_size", 10)
-	mode_container.add_child(_btn_map_toggle)
+	_btn_mode_ai = _create_mode_button("VS CPU", "res://assets/ui/menu/icon_vs_ai.png")
+	_btn_mode_ai.position = Vector2(3.0, 0.0)
+	_btn_mode_ai.pressed.connect(_set_vs_ai_mode.bind(true))
+	mode_container.add_child(_btn_mode_ai)
+	_btn_mode_local = _create_mode_button("VS LOCAL", "res://assets/ui/menu/icon_local.png")
+	_btn_mode_local.position = Vector2(113.0, 0.0)
+	_btn_mode_local.pressed.connect(_set_vs_ai_mode.bind(false))
+	mode_container.add_child(_btn_mode_local)
 
 	_lbl_mode_hint = Label.new()
-	_lbl_mode_hint.text = "[ Tab: Modo | M: Mapa | Clic ]"
-	_lbl_mode_hint.position = Vector2(0.0, 46.0)
-	_lbl_mode_hint.size = Vector2(220.0, 12.0)
+	_lbl_mode_hint.text = "TAB CAMBIA MODO  ·  F / K ELIGE"
+	_lbl_mode_hint.position = Vector2(0.0, 30.0)
+	_lbl_mode_hint.size = Vector2(220.0, 14.0)
 	_lbl_mode_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_lbl_mode_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_lbl_mode_hint.add_theme_font_size_override("font_size", 8)
@@ -761,84 +864,55 @@ func _build_layer_mode_toggle() -> void:
 		_vs_ai_mode = (gdata.current_mode == gdata.GameMode.VS_AI)
 
 	_update_mode_button_visuals()
-	_update_map_button_visuals()
+	_update_badges_appearance()
+
+func _create_mode_button(title: String, icon_path: String) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(104.0, 25.0)
+	button.size = Vector2(104.0, 25.0)
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.text = title
+	button.icon = load(icon_path) as Texture2D if ResourceLoader.exists(icon_path) else null
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", 10)
+	if _italic_font:
+		button.add_theme_font_override("font", _italic_font)
+	return button
 
 func _toggle_vs_ai_mode() -> void:
 	if _match_starting:
 		return
-	_vs_ai_mode = not _vs_ai_mode
+	_set_vs_ai_mode(not _vs_ai_mode)
+
+func _set_vs_ai_mode(enabled: bool) -> void:
+	if _match_starting:
+		return
+	_vs_ai_mode = enabled
 	_play_sfx(_sfx_move)
 	_update_mode_button_visuals()
 	_update_badges_appearance()
 
-func _toggle_map() -> void:
-	if _match_starting:
-		return
-	var gdata = get_node_or_null("/root/GameData")
-	if not gdata:
-		return
-	var cur: String = gdata.selected_map_id
-	var idx: int = 0
-	for i in range(MAP_OPTIONS.size()):
-		if MAP_OPTIONS[i]["id"] == cur:
-			idx = i
-			break
-	var next_idx: int = (idx + 1) % MAP_OPTIONS.size()
-	gdata.selected_map_id = MAP_OPTIONS[next_idx]["id"]
-	_play_sfx(_sfx_move)
-	_update_map_button_visuals()
-	print("[Selección] 🗺️ Escenario seleccionado: %s (%s)" % [
-		MAP_OPTIONS[next_idx]["name"], gdata.selected_map_id
-	])
-
-func _update_map_button_visuals() -> void:
-	if not _btn_map_toggle:
-		return
-	var gdata = get_node_or_null("/root/GameData")
-	var cur_id: String = gdata.selected_map_id if gdata else "valle_del_fin"
-	var m_name: String = "VALLE DEL FIN"
-	for m in MAP_OPTIONS:
-		if m["id"] == cur_id:
-			m_name = m["name"]
-			break
-
-	var sb := StyleBoxFlat.new()
-	sb.set_corner_radius_all(0)
-	sb.set_border_width_all(2)
-	sb.bg_color = color_stripe_black
-	sb.border_color = color_stripe_yellow
-	_btn_map_toggle.text = "🗺️ %s" % m_name
-	_btn_map_toggle.add_theme_color_override("font_color", color_stripe_yellow)
-	_btn_map_toggle.add_theme_color_override("font_hover_color", Color.WHITE)
-	_btn_map_toggle.add_theme_stylebox_override("normal", sb)
-	_btn_map_toggle.add_theme_stylebox_override("hover", sb)
-	_btn_map_toggle.add_theme_stylebox_override("pressed", sb)
-	_btn_map_toggle.add_theme_stylebox_override("focus", sb)
-
 func _update_mode_button_visuals() -> void:
-	if not _btn_mode_toggle:
+	if not _btn_mode_ai or not _btn_mode_local:
 		return
-	var sb := StyleBoxFlat.new()
-	sb.set_corner_radius_all(0)
-	sb.set_border_width_all(2)
+	_style_mode_button(_btn_mode_ai, _vs_ai_mode)
+	_style_mode_button(_btn_mode_local, not _vs_ai_mode)
 
-	if _vs_ai_mode:
-		sb.bg_color = color_stripe_yellow
-		sb.border_color = color_stripe_black
-		_btn_mode_toggle.text = "🤖 LUCHAR CONTRA IA"
-		_btn_mode_toggle.add_theme_color_override("font_color", color_stripe_black)
-		_btn_mode_toggle.add_theme_color_override("font_hover_color", color_stripe_black)
-	else:
-		sb.bg_color = color_stripe_black
-		sb.border_color = Color.WHITE
-		_btn_mode_toggle.text = "👥 VS OTRO JUGADOR"
-		_btn_mode_toggle.add_theme_color_override("font_color", Color.WHITE)
-		_btn_mode_toggle.add_theme_color_override("font_hover_color", color_stripe_yellow)
-
-	_btn_mode_toggle.add_theme_stylebox_override("normal", sb)
-	_btn_mode_toggle.add_theme_stylebox_override("hover", sb)
-	_btn_mode_toggle.add_theme_stylebox_override("pressed", sb)
-	_btn_mode_toggle.add_theme_stylebox_override("focus", sb)
+func _style_mode_button(button: Button, selected: bool) -> void:
+	var style := StyleBoxFlat.new()
+	style.set_corner_radius_all(0)
+	style.set_border_width_all(2)
+	style.bg_color = color_stripe_yellow if selected else Color("211a2d")
+	style.border_color = Color("fff2bd") if selected else Color("55496a")
+	var font_color := Color("171521") if selected else Color("e5dced")
+	button.add_theme_color_override("font_color", font_color)
+	button.add_theme_color_override("font_hover_color", font_color)
+	button.add_theme_stylebox_override("normal", style)
+	button.add_theme_stylebox_override("hover", style)
+	button.add_theme_stylebox_override("pressed", style)
+	button.add_theme_stylebox_override("focus", style)
 
 # ---------------------------------------------------------------------------
 # CAPA 7: Barra Inferior Negra con Controles Leídos de InputMap
@@ -912,7 +986,7 @@ func _build_layer_7_bottom_bar() -> void:
 
 	var p2_badge := PanelContainer.new()
 	var b2 := StyleBoxFlat.new()
-	b2.bg_color = Color(1.0, 1.0, 1.0)
+	b2.bg_color = color_p2_cursor
 	b2.set_corner_radius_all(0)
 	b2.content_margin_left = 6
 	b2.content_margin_right = 6
@@ -967,12 +1041,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_TAB:
 			if vp: vp.set_input_as_handled()
 			_toggle_vs_ai_mode()
-			return
-
-		# Alternar escenario de combate con M
-		if event.keycode == KEY_M:
-			if vp: vp.set_input_as_handled()
-			_toggle_map()
 			return
 
 		# --- NAVEGACIÓN Y CONFIRMACIÓN JUGADOR 1 (WASD / F / Enter) ---
@@ -1052,11 +1120,12 @@ func _navigate_player(pid: int, dir_x: int, dir_y: int) -> void:
 	_play_sfx(_sfx_move)
 	_update_cursors_visuals()
 	_check_mirror_match_tint()
+	_refresh_matchup_card()
 
 func _confirm_player(pid: int) -> void:
 	var target_slot := _slots[_p1_index] if pid == 1 else _slots[_p2_index]
-	if target_slot["type"] == "empty":
-		# Casilla vacía: no se puede confirmar
+	if target_slot["type"] in ["empty", "locked"] or (target_slot["type"] == "char" and target_slot["data"] and not _is_character_unlocked(target_slot["data"].id)):
+		_play_sfx(_sfx_cancel)
 		return
 
 	_play_sfx(_sfx_choose)
@@ -1098,13 +1167,20 @@ func _update_p1_display() -> void:
 	var data: CharacterData = slot["data"]
 
 	if type == "char" and data:
+		var unlocked := _is_character_unlocked(data.id)
+		_set_character_backdrop(_p1_backdrop, data.id, unlocked)
 		_p1_sprite.visible = true
-		_p1_sprite.modulate = Color.WHITE
+		_p1_sprite.modulate = Color.WHITE if unlocked else Color(0.22, 0.20, 0.28, 0.9)
 		_set_fighter_sprite(_p1_sprite, data.id)
 		_p1_sprite.position.y = ground_y - _get_feet_offset(data.id) * character_scale.y
-		_p1_name_label.text = data.display_name
-		_update_stat_bars(_p1_stat_bars, data)
+		_p1_name_label.text = data.display_name if unlocked else "Bloqueado"
+		if unlocked:
+			_update_stat_bars(_p1_stat_bars, data)
+		else:
+			for bar in _p1_stat_bars.values():
+				_set_stat_bar(bar, 0.0)
 	elif type == "random":
+		_set_character_backdrop(_p1_backdrop, "goku", false)
 		_p1_sprite.visible = true
 		_p1_sprite.modulate = Color(0.2, 0.2, 0.3, 0.75) # Silueta
 		_set_fighter_sprite(_p1_sprite, "goku")
@@ -1113,14 +1189,18 @@ func _update_p1_display() -> void:
 		_set_stat_bar(_p1_stat_bars["health"], 0.7)
 		_set_stat_bar(_p1_stat_bars["speed"], 0.7)
 		_set_stat_bar(_p1_stat_bars["damage"], 0.7)
+		_set_stat_bar(_p1_stat_bars["ki"], 0.7)
 	else:
+		_set_character_backdrop(_p1_backdrop, "goku", false)
 		_p1_sprite.visible = false
 		_p1_name_label.text = "---"
 		_set_stat_bar(_p1_stat_bars["health"], 0.0)
 		_set_stat_bar(_p1_stat_bars["speed"], 0.0)
 		_set_stat_bar(_p1_stat_bars["damage"], 0.0)
+		_set_stat_bar(_p1_stat_bars["ki"], 0.0)
 
 	_check_mirror_match_tint()
+	_refresh_matchup_card()
 
 func _update_p2_display() -> void:
 	if _p2_index < 0 or _p2_index >= _slots.size():
@@ -1130,13 +1210,21 @@ func _update_p2_display() -> void:
 	var data: CharacterData = slot["data"]
 
 	if type == "char" and data:
+		var unlocked := _is_character_unlocked(data.id)
+		_set_character_backdrop(_p2_backdrop, data.id, unlocked)
 		_p2_sprite.visible = true
 		_set_fighter_sprite(_p2_sprite, data.id)
+		_p2_sprite.modulate = Color.WHITE if unlocked else Color(0.22, 0.20, 0.28, 0.9)
 		_p2_sprite.position.y = ground_y - _get_feet_offset(data.id) * character_scale.y
 		_p2_sprite.flip_h = not p2_facing_front
-		_p2_name_label.text = data.display_name
-		_update_stat_bars(_p2_stat_bars, data)
+		_p2_name_label.text = data.display_name if unlocked else "Bloqueado"
+		if unlocked:
+			_update_stat_bars(_p2_stat_bars, data)
+		else:
+			for bar in _p2_stat_bars.values():
+				_set_stat_bar(bar, 0.0)
 	elif type == "random":
+		_set_character_backdrop(_p2_backdrop, "naruto", false)
 		_p2_sprite.visible = true
 		_p2_sprite.modulate = Color(0.2, 0.2, 0.3, 0.75)
 		_set_fighter_sprite(_p2_sprite, "naruto")
@@ -1146,12 +1234,15 @@ func _update_p2_display() -> void:
 		_set_stat_bar(_p2_stat_bars["health"], 0.7)
 		_set_stat_bar(_p2_stat_bars["speed"], 0.7)
 		_set_stat_bar(_p2_stat_bars["damage"], 0.7)
+		_set_stat_bar(_p2_stat_bars["ki"], 0.7)
 	else:
+		_set_character_backdrop(_p2_backdrop, "naruto", false)
 		_p2_sprite.visible = false
 		_p2_name_label.text = "---"
 		_set_stat_bar(_p2_stat_bars["health"], 0.0)
 		_set_stat_bar(_p2_stat_bars["speed"], 0.0)
 		_set_stat_bar(_p2_stat_bars["damage"], 0.0)
+		_set_stat_bar(_p2_stat_bars["ki"], 0.0)
 
 	_check_mirror_match_tint()
 
@@ -1160,13 +1251,13 @@ func _check_mirror_match_tint() -> void:
 	var s1 := _slots[_p1_index]
 	var s2 := _slots[_p2_index]
 	if s1["type"] == "char" and s2["type"] == "char" and s1["data"] and s2["data"]:
-		if s1["data"].id == s2["data"].id:
+		if s1["data"].id == s2["data"].id and _is_character_unlocked(s2["data"].id):
 			var alt: Color = s2["data"].get("alt_tint") if s2["data"].get("alt_tint") != null else Color(0.7, 0.9, 1.2, 1.0)
 			_p2_sprite.modulate = alt
 			return
 
-	if s2["type"] == "char":
-		_p2_sprite.modulate = Color.WHITE
+	if s2["type"] == "char" and s2["data"]:
+		_p2_sprite.modulate = Color.WHITE if _is_character_unlocked(s2["data"].id) else Color(0.22, 0.20, 0.28, 0.9)
 
 func _update_stat_bars(bars: Dictionary, data: CharacterData) -> void:
 	if not data:
@@ -1179,6 +1270,8 @@ func _update_stat_bars(bars: Dictionary, data: CharacterData) -> void:
 	_set_stat_bar(bars["health"], health_ratio)
 	_set_stat_bar(bars["speed"], speed_ratio)
 	_set_stat_bar(bars["damage"], damage_ratio)
+	if bars.has("ki"):
+		_set_stat_bar(bars["ki"], clampf(data.max_energy / 120.0, 0.15, 1.0))
 
 func _set_fighter_sprite(sprite: AnimatedSprite2D, char_id: String) -> void:
 	var frames := _get_character_frames(char_id)
@@ -1317,22 +1410,15 @@ func _check_both_ready() -> void:
 
 		emit_signal("characters_confirmed", p1_final, p2_final)
 
-		# Efecto visual de inicio: parpadeo suave y transición
+		# Confirmar luchadores y pasar al selector visual de mapas.
 		var tw := create_tween()
-		tw.tween_interval(0.7)
+		tw.tween_interval(0.3)
 		tw.tween_callback(func():
-			var target_scene := combat_scene_path
-			var factory = get_node_or_null("/root/CharacterFactory")
-			if gdata and factory and factory.has_method("get_map_scene_path"):
-				target_scene = factory.get_map_scene_path(gdata.selected_map_id)
-			elif not ResourceLoader.exists(target_scene) and ResourceLoader.exists("res://scenes/maps/valle_del_fin.tscn"):
-				target_scene = "res://scenes/maps/valle_del_fin.tscn"
-			elif not ResourceLoader.exists(target_scene) and ResourceLoader.exists("res://scenes/maps/test_map.tscn"):
-				target_scene = "res://scenes/maps/test_map.tscn"
-			if ResourceLoader.exists(target_scene):
-				get_tree().change_scene_to_file(target_scene)
+			var selector := "res://scenes/ui/map_select.tscn"
+			if ResourceLoader.exists(selector):
+				get_tree().change_scene_to_file(selector)
 			else:
-				push_error("CharacterSelect: No se encontró la escena '%s'." % target_scene)
+				push_error("CharacterSelect: no se encontró el selector de escenarios.")
 		)
 
 func _resolve_final_character(slot_idx: int) -> CharacterData:
@@ -1352,6 +1438,13 @@ func _resolve_final_character(slot_idx: int) -> CharacterData:
 
 	# Fallback a Goku
 	return _characters[0] if _characters.size() > 0 else null
+
+func _find_character_slot(character_id: String) -> int:
+	for index in range(_slots.size()):
+		var slot: Dictionary = _slots[index]
+		if slot.get("type") == "char" and slot.get("data") and slot["data"].id == character_id:
+			return index
+	return 0
 
 func _on_back_pressed() -> void:
 	_play_sfx(_sfx_cancel)

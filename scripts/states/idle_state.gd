@@ -44,6 +44,12 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to("Blocking")
 		return
 
+	# Un ataque simultáneo al movimiento tiene prioridad; no perder el pulso
+	# al pasar a Walk durante este frame.
+	if InputManager.is_action_just_pressed(character.player_id, "attack"):
+		state_machine.transition_to("Attack")
+		return
+
 	# 3. Movimiento horizontal → Walk
 	var h: float = InputManager.get_horizontal_axis(character.player_id)
 	if h != 0.0:

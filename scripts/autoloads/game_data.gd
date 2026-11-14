@@ -35,6 +35,12 @@ var round_wins: Dictionary = {"player1": 0, "player2": 0}
 ## Monedas acumuladas en la sesión (se suman al guardar).
 var session_coins: int = 0
 
+## Estadísticas de la partida en curso, mantenidas entre rondas.
+var combat_stats: Dictionary = {}
+var _combat_stats_started := false
+var _combat_stats_running := false
+var _combo_last_hit_msec: Dictionary = {}
+
 # ---------------------------------------------------------------------------
 # Modo de juego
 # ---------------------------------------------------------------------------
@@ -56,14 +62,27 @@ signal match_finished(winner: String)
 signal back_to_menu_requested()
 signal coins_updated(total: int)
 
+func _ready() -> void:
+	_reset_combat_stats()
+
+func _process(delta: float) -> void:
+	if _combat_stats_running:
+		combat_stats["duration"] = float(combat_stats.get("duration", 0.0)) + delta
+
 # ---------------------------------------------------------------------------
 # API pública
 # ---------------------------------------------------------------------------
 
 ## Registra el final de una ronda y verifica si hay ganador de partida.
 func report_round_winner(winner_key: String) -> void:
+	if winner_key not in ["player1", "player2"]:
+		push_warning("GameData: ganador de ronda no válido: %s" % winner_key)
+		return
+	_combat_stats_running = false
+	combat_stats["current_combo"] = {"player1": 0, "player2": 0}
 	round_winner = winner_key
 	round_wins[winner_key] = round_wins.get(winner_key, 0) + 1
+	combat_stats["round_wins"] = round_wins.duplicate(true)
 	emit_signal("round_ended", winner_key)
 
 	if round_wins[winner_key] >= rounds_to_win:
@@ -107,6 +126,50 @@ func reset_match() -> void:
 	round_wins = {"player1": 0, "player2": 0}
 	round_winner = ""
 	session_coins = 0
+	_reset_combat_stats()
+
+func begin_combat_tracking() -> void:
+	if current_mode == GameMode.STORY:
+		return
+	if not _combat_stats_started:
+		_reset_combat_stats()
+		_combat_stats_started = true
+	_combat_stats_running = true
+
+func record_combat_hit(attacker_player_id: int, actual_damage: float) -> void:
+	if not _combat_stats_running or actual_damage <= 0.0:
+		return
+	if attacker_player_id not in [1, 2]:
+		return
+	var key := "player%d" % attacker_player_id
+	var hits: Dictionary = combat_stats.get("hits", {"player1": 0, "player2": 0})
+	var damage: Dictionary = combat_stats.get("damage", {"player1": 0.0, "player2": 0.0})
+	var current_combo: Dictionary = combat_stats.get("current_combo", {"player1": 0, "player2": 0})
+	var max_combo: Dictionary = combat_stats.get("max_combo", {"player1": 0, "player2": 0})
+	hits[key] = int(hits.get(key, 0)) + 1
+	damage[key] = float(damage.get(key, 0.0)) + actual_damage
+	var now_msec := Time.get_ticks_msec()
+	var last_hit_msec := int(_combo_last_hit_msec.get(key, -10000))
+	current_combo[key] = int(current_combo.get(key, 0)) + 1 if now_msec - last_hit_msec <= 900 else 1
+	max_combo[key] = maxi(int(max_combo.get(key, 0)), int(current_combo[key]))
+	_combo_last_hit_msec[key] = now_msec
+	combat_stats["hits"] = hits
+	combat_stats["damage"] = damage
+	combat_stats["current_combo"] = current_combo
+	combat_stats["max_combo"] = max_combo
+
+func _reset_combat_stats() -> void:
+	combat_stats = {
+		"duration": 0.0,
+		"hits": {"player1": 0, "player2": 0},
+		"damage": {"player1": 0.0, "player2": 0.0},
+		"current_combo": {"player1": 0, "player2": 0},
+		"max_combo": {"player1": 0, "player2": 0},
+		"round_wins": {"player1": 0, "player2": 0}
+	}
+	_combo_last_hit_msec = {"player1": -10000, "player2": -10000}
+	_combat_stats_started = false
+	_combat_stats_running = false
 
 ## Añade monedas y emite señal para que la UI se actualice.
 func add_coins(amount: int) -> void:

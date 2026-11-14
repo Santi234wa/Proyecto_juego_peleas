@@ -15,6 +15,9 @@ func _ready() -> void:
 	_cleanup_stray_fighters()
 	_spawn_selected_fighters()
 	_bind_combat_hud()
+	var game_data := get_node_or_null("/root/GameData")
+	if game_data and game_data.has_method("begin_combat_tracking"):
+		game_data.begin_combat_tracking()
 
 func _cleanup_stray_fighters() -> void:
 	# Eliminar cualquier muñeco o nodo estático residual de prototipos previos

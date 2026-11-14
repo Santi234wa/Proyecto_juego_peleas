@@ -23,6 +23,10 @@ func _ready() -> void:
 ## Recibe el impacto desde un Hitbox activo
 func receive_hit(damage_amount: float, attacker_hitbox: Area2D) -> void:
 	emit_signal("hit_received", damage_amount, attacker_hitbox)
-	
+	var attacker_character: Node = null
+	if attacker_hitbox:
+		var source_character = attacker_hitbox.get("owner_character")
+		if source_character is CharacterBase:
+			attacker_character = source_character
 	if owner_character and owner_character.has_method("take_damage"):
-		owner_character.take_damage(damage_amount)
+		owner_character.take_damage(damage_amount, attacker_character)

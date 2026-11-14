@@ -51,3 +51,4 @@ func _draw_wispy_cloud(cx: float, cy: float, w: float, h: float) -> void:
 		Vector2(cx + w * 0.05, cy + h * 0.20)
 	])
 	draw_colored_polygon(pts_core, c_core)
+

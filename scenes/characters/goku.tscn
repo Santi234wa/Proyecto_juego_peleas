@@ -14,6 +14,8 @@
 [ext_resource type="Script" uid="uid://cr5vlmwtjucgf" path="res://scripts/states/attack_state.gd" id="8_l8ill"]
 [ext_resource type="Texture2D" uid="uid://cyh1ouuif48mw" path="res://assets/sprites/goku/attack/attack_05.png" id="8_v41t1"]
 [ext_resource type="Texture2D" uid="uid://djik16bhqjnv2" path="res://assets/sprites/goku/attack/attack_06.png" id="9_ocief"]
+[ext_resource type="Script" path="res://scripts/characters/attack_animation_import.gd" id="ext_attack_import"]
+[ext_resource type="Script" path="res://scripts/states/fighter_combo_attack_state.gd" id="ext_combo_attack"]
 [ext_resource type="Script" uid="uid://dmaw6h7f15dkd" path="res://scripts/states/hurt_state.gd" id="9_pay4t"]
 [ext_resource type="Texture2D" uid="uid://cxty8q8ut3t31" path="res://assets/sprites/goku/idle/idle_00.png" id="10_2u3w6"]
 [ext_resource type="Script" uid="uid://b8vp81j44bq70" path="res://scripts/states/ko_state.gd" id="10_j04nu"]
@@ -324,6 +326,10 @@ scale = Vector2(3, 3)
 script = ExtResource("1_rwjit")
 data = ExtResource("2_j34ol")
 
+[node name="AttackAnimationImport" type="Node" parent="."]
+script = ExtResource("ext_attack_import")
+character_id = "goku"
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=906207952]
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_gbhp4")
@@ -347,7 +353,8 @@ script = ExtResource("6_gkl1l")
 script = ExtResource("7_gu68j")
 
 [node name="Attack" type="Node" parent="StateMachine" unique_id=1130829389]
-script = ExtResource("8_l8ill")
+script = ExtResource("ext_combo_attack")
+base_animations = Array[String](["punch_1", "attack"])
 
 [node name="Hurt" type="Node" parent="StateMachine" unique_id=1990727975]
 script = ExtResource("9_pay4t")

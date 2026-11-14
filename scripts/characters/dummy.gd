@@ -71,12 +71,14 @@ func simulate_attack_on_goku() -> void:
 # ---------------------------------------------------------------------------
 
 ## Al recibir daño, aplica reducción de bloqueo si corresponde y gestiona la derrota.
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, attacker: Node = null) -> void:
 	if _is_defeated:
 		return
 
 	var effective: float = amount * 0.5 if is_blocked else amount
+	var health_before := current_health
 	current_health = maxf(0.0, current_health - effective)
+	_record_combat_hit_from(attacker, health_before - current_health)
 	
 	var max_hp: float = data.max_health if data else start_health
 	emit_signal("health_changed", current_health, max_hp)

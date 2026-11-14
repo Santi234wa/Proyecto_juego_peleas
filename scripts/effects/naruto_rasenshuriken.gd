@@ -66,6 +66,7 @@ func _on_area_entered(area: Area2D) -> void:
 		var k_dir = Vector2(direction.x * knockback_force.x, knockback_force.y)
 		target.take_hit(eff_dmg, k_dir)
 
+	preload("res://scripts/effects/ki_impact.gd").spawn(self, Color(0.55, 0.95, 1.0))
 	exploded.emit()
 	queue_free()
 

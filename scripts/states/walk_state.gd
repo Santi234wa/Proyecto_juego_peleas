@@ -43,6 +43,12 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to("Blocking")
 		return
 
+	# Resolver el golpe antes de salir a Idle al soltar la flecha.
+	# De otro modo se pierde el just_pressed de K en ese mismo frame.
+	if InputManager.is_action_just_pressed(character.player_id, "attack"):
+		state_machine.transition_to("Attack")
+		return
+
 	# 3. Movimiento horizontal
 	var h: float = InputManager.get_horizontal_axis(character.player_id)
 	if h == 0.0:

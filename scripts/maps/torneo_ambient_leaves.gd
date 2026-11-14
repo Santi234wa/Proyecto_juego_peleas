@@ -109,3 +109,4 @@ func _draw() -> void:
 		draw_colored_polygon(pts, c)
 		# Borde fino oscuro para pixel art legibilidad
 		draw_polyline(PackedVector2Array([p_top, p_right, p_bot, p_left, p_top]), Color(0.08, 0.14, 0.04, leaf.alpha * 0.8), 1.0)
+

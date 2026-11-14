@@ -362,7 +362,7 @@ func _impact(vp: Vector2, dark: ColorRect, bars: Array[ColorRect]) -> void:
 	# Daño y empuje al rival
 	if _rival and is_instance_valid(_rival):
 		if _rival.has_method("take_damage"):
-			_rival.take_damage(damage)
+			_rival.take_damage(damage, character)
 		if _rival.has_method("apply_knockback"):
 			_rival.apply_knockback(Vector2(_dir * knockback, -150.0))
 		else:

@@ -122,7 +122,7 @@ func end_transformation() -> void:
 ## Mecánica de Semi-Jefe Sharingan:
 ## - Lectura Uchiha: reduce el daño recibido un 30% mientras está transformado.
 ## - Super-Armor: durante la ejecución de ataques en Sharingan no es interrumpido (no entra a Hurt).
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, attacker: Node = null) -> void:
 	if invulnerable:
 		return
 
@@ -134,7 +134,9 @@ func take_damage(amount: float) -> void:
 	if is_transformed and state_machine and state_machine.current_state and state_machine.current_state.name == "Attack":
 		var max_hp: float = data.max_health if data else 100.0
 		var final_dmg: float = effective * 0.5 if is_blocked else effective
+		var health_before := current_health
 		current_health = maxf(0.0, current_health - final_dmg)
+		_record_combat_hit_from(attacker, health_before - current_health)
 		emit_signal("health_changed", current_health, max_hp)
 		_flash_hit()
 		if current_health <= 0.0:
@@ -142,7 +144,7 @@ func take_damage(amount: float) -> void:
 			state_machine.transition_to("KO")
 		return
 
-	super.take_damage(effective)
+	super.take_damage(effective, attacker)
 
 func play_animation(anim_name: String) -> void:
 	# Fallback inteligente si se invoca 'attack' genérico

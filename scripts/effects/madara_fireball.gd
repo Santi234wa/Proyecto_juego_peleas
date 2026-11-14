@@ -71,6 +71,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if owner_character and owner_character.data:
 		owner_character.gain_energy(owner_character.data.energy_on_hit_dealt * 0.5)
 
+	preload("res://scripts/effects/ki_impact.gd").spawn(self, Color(1.0, 0.4, 0.12))
 	emit_signal("exploded")
 	queue_free()
 

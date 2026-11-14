@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://cgorcm1v17hry" path="res://scripts/states/walk_state.gd" id="6_gkl1l"]
 [ext_resource type="Script" uid="uid://cw2o4fa5ry5pl" path="res://scripts/states/jump_state.gd" id="7_gu68j"]
 [ext_resource type="Script" uid="uid://cr5vlmwtjucgf" path="res://scripts/states/attack_state.gd" id="8_l8ill"]
+[ext_resource type="Script" path="res://scripts/characters/attack_animation_import.gd" id="ext_attack_import"]
+[ext_resource type="Script" path="res://scripts/states/fighter_combo_attack_state.gd" id="ext_combo_attack"]
 [ext_resource type="Script" uid="uid://dmaw6h7f15dkd" path="res://scripts/states/hurt_state.gd" id="9_pay4t"]
 [ext_resource type="Script" uid="uid://b8vp81j44bq70" path="res://scripts/states/ko_state.gd" id="10_j04nu"]
 [ext_resource type="Script" uid="uid://2ipip1e7ygr6" path="res://scripts/utils/hitbox.gd" id="11_gkl1l"]
@@ -340,6 +342,10 @@ script = ExtResource("1_naruto")
 data = ExtResource("2_naruto")
 player_id = 2
 
+[node name="AttackAnimationImport" type="Node" parent="."]
+script = ExtResource("ext_attack_import")
+character_id = "naruto"
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2041800091]
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_naruto")
@@ -362,7 +368,8 @@ script = ExtResource("6_gkl1l")
 script = ExtResource("7_gu68j")
 
 [node name="Attack" type="Node" parent="StateMachine" unique_id=277308711]
-script = ExtResource("8_l8ill")
+script = ExtResource("ext_combo_attack")
+base_animations = Array[String](["punch_1", "punch_2", "kick"])
 
 [node name="Hurt" type="Node" parent="StateMachine" unique_id=2053865266]
 script = ExtResource("9_pay4t")
