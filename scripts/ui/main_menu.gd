@@ -37,13 +37,13 @@ signal menu_exited()
 @export var font_shear: float = 0.2 ## Inclinación para itálica manga
 
 @export_group("Personaje")
-@export var character_scale: Vector2 = Vector2(4.0, 4.0) ## Escala proporcionada para no tapar la cara del banner
-@export var character_ground_x: float = 90.0
+@export var character_scale: Vector2 = Vector2(4.2, 4.2) ## Escala calibrada para no tapar la cara del banner
+@export var character_ground_x: float = 98.0
 @export var feet_y_offset: float = 23.0
 @export var char_exit_time: float = 0.10
 @export var char_enter_time: float = 0.16
 @export var char_slide_offset: float = 35.0
-@export var breath_cycle_time: float = 0.75
+@export var breath_cycle_time: float = 0.85
 
 @export_group("Fondos y Animaciones")
 @export var bg_transition_time: float = 0.40
@@ -434,19 +434,26 @@ func _build_layer_3_character() -> void:
 	_char_holder.position = Vector2(character_ground_x, BASE_H - 26.0)
 	_content.add_child(_char_holder)
 
-	# Sombra sólida elíptica en el suelo proporcionada al tamaño 4.0x
+	# Sombra manga elíptica de doble capa (contacto nítido + halo base)
 	_char_shadow = Control.new()
 	_char_shadow.name = "CharShadow"
 	_char_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_char_holder.add_child(_char_shadow)
 	_char_shadow.draw.connect(func():
-		var pts_shadow := PackedVector2Array([
-			Vector2(-26, -2),
-			Vector2(26, -2),
-			Vector2(32, 2),
-			Vector2(-20, 2)
+		var pts_shadow_base := PackedVector2Array([
+			Vector2(-32, -3),
+			Vector2(32, -3),
+			Vector2(40, 2),
+			Vector2(-24, 2)
 		])
-		_char_shadow.draw_colored_polygon(pts_shadow, Color(0.08, 0.08, 0.08, 0.75))
+		_char_shadow.draw_colored_polygon(pts_shadow_base, Color(0.06, 0.04, 0.08, 0.40))
+		var pts_shadow_core := PackedVector2Array([
+			Vector2(-24, -2),
+			Vector2(24, -2),
+			Vector2(30, 1),
+			Vector2(-18, 1)
+		])
+		_char_shadow.draw_colored_polygon(pts_shadow_core, Color(0.04, 0.02, 0.06, 0.82))
 	)
 
 	_char_slider = Node2D.new()
@@ -570,13 +577,24 @@ func _load_character_frames(primary_path: String, alt_path: String, anim_name: S
 func _build_layer_4_logo() -> void:
 	_logo_node = Control.new()
 	_logo_node.name = "Layer4_TitleBanner"
-	_logo_node.position = Vector2(252.0, 8.0)
-	_logo_node.size = Vector2(285.0, 74.0)
+	_logo_node.position = Vector2(244.0, 5.0)
+	_logo_node.size = Vector2(276.0, 75.0)
 	_logo_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(_logo_node)
 
 	var logo_path := "res://assets/ui/menu/logo_dragon_ball_ecos.png"
 	if ResourceLoader.exists(logo_path):
+		# Sombra de separación manga suave detrás del logo para realce contra cualquier escenario
+		_logo_node.draw.connect(func():
+			var s_pts := PackedVector2Array([
+				Vector2(12.0, 16.0),
+				Vector2(268.0, 10.0),
+				Vector2(260.0, 70.0),
+				Vector2(4.0, 66.0)
+			])
+			_logo_node.draw_colored_polygon(s_pts, Color(0.04, 0.02, 0.08, 0.40))
+		)
+
 		_logo_rect = TextureRect.new()
 		_logo_rect.name = "LogoImage"
 		_logo_rect.texture = load(logo_path)
@@ -584,7 +602,7 @@ func _build_layer_4_logo() -> void:
 		_logo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_logo_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_logo_rect.position = Vector2(0.0, 0.0)
-		_logo_rect.size = Vector2(285.0, 74.0)
+		_logo_rect.size = Vector2(276.0, 75.0)
 		_logo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_logo_node.add_child(_logo_rect)
 	else:
@@ -606,9 +624,9 @@ func _build_layer_5_options_column() -> void:
 
 	# Posicionado a x = 252 para dar margen de seguridad al corte del banner
 	var start_x: float = 252.0
-	var start_y: float = 90.0
-	var step_y: float = 43.0
-	var item_w: float = 222.0
+	var start_y: float = 88.0
+	var step_y: float = 44.0
+	var item_w: float = 232.0
 	var item_h: float = 36.0
 
 	_option_nodes.clear()
@@ -639,8 +657,8 @@ func _build_layer_5_options_column() -> void:
 			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			icon_rect.position = Vector2(16.0, (item_h - 24.0) / 2.0)
-			icon_rect.size = Vector2(30.0, 24.0)
+			icon_rect.position = Vector2(18.0, (item_h - 24.0) / 2.0)
+			icon_rect.size = Vector2(28.0, 24.0)
 			icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			btn_holder.add_child(icon_rect)
 
@@ -649,23 +667,28 @@ func _build_layer_5_options_column() -> void:
 		lbl.text = opt_data["label"]
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		lbl.position = Vector2(50.0, 0.0)
-		lbl.size = Vector2(item_w - 50.0 - 64.0, item_h)
+		lbl.size = Vector2(item_w - 50.0 - 74.0, item_h)
 		lbl.clip_text = false
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if _italic_font:
 			lbl.add_theme_font_override("font", _italic_font)
 		btn_holder.add_child(lbl)
 
-		# Insignia "Próximamente" para opciones bloqueadas
+		# Insignia "Próximamente" discreta y pulida
 		if not opt_data["enabled"] and opt_data["id"] != "exit":
 			var badge := PanelContainer.new()
 			badge.name = "Badge"
 			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var b_box := StyleBoxFlat.new()
-			b_box.bg_color = color_badge_bg
-			b_box.set_corner_radius_all(2)
-			b_box.content_margin_left = 3
-			b_box.content_margin_right = 3
+			b_box.bg_color = Color(0.11, 0.07, 0.18, 0.78)
+			b_box.border_color = Color(0.44, 0.32, 0.60, 0.50)
+			b_box.border_width_left = 1
+			b_box.border_width_top = 1
+			b_box.border_width_right = 1
+			b_box.border_width_bottom = 1
+			b_box.set_corner_radius_all(3)
+			b_box.content_margin_left = 5
+			b_box.content_margin_right = 5
 			b_box.content_margin_top = 1
 			b_box.content_margin_bottom = 1
 			badge.add_theme_stylebox_override("panel", b_box)
@@ -673,12 +696,12 @@ func _build_layer_5_options_column() -> void:
 			var b_lbl := Label.new()
 			b_lbl.name = "BadgeLabel"
 			b_lbl.text = "Próximamente"
-			b_lbl.add_theme_font_size_override("font_size", 8)
-			b_lbl.add_theme_color_override("font_color", color_badge_text)
+			b_lbl.add_theme_font_size_override("font_size", 9)
+			b_lbl.add_theme_color_override("font_color", Color(0.90, 0.82, 0.62, 0.85))
 			if _italic_font:
 				b_lbl.add_theme_font_override("font", _italic_font)
 			badge.add_child(b_lbl)
-			badge.position = Vector2(item_w - 70.0, (item_h - 17.0) / 2.0)
+			badge.position = Vector2(item_w - 72.0, (item_h - 18.0) / 2.0)
 			btn_holder.add_child(badge)
 
 		btn_holder.mouse_entered.connect(func():
@@ -718,14 +741,17 @@ func _draw_option_panel(holder: Control, idx: int) -> void:
 		var p_mid_right := Vector2(w - slant * 0.5, h * 0.5)
 
 		# Mitad superior
-		holder.draw_colored_polygon(PackedVector2Array([p1, p2, p_mid_right, p_mid_left]), Color(1.0, 0.95, 0.40))
+		holder.draw_colored_polygon(PackedVector2Array([p1, p2, p_mid_right, p_mid_left]), Color(1.0, 0.96, 0.48))
 		# Mitad inferior
-		holder.draw_colored_polygon(PackedVector2Array([p_mid_left, p_mid_right, p3, p4]), Color(1.0, 0.70, 0.0))
+		holder.draw_colored_polygon(PackedVector2Array([p_mid_left, p_mid_right, p3, p4]), Color(1.0, 0.68, 0.0))
 
 		# Trama halftone sutil en la mitad derecha del botón
 		for y in range(4, int(h - 4), 6):
 			for x in range(int(w * 0.55), int(w - slant - 6), 8):
-				holder.draw_circle(Vector2(x, y), 1.0, Color(0.85, 0.55, 0.0, 0.45))
+				holder.draw_circle(Vector2(x, y), 1.0, Color(0.85, 0.52, 0.0, 0.40))
+
+		# Línea de brillo superior
+		holder.draw_line(p1 + Vector2(2, 2), p2 + Vector2(-2, 2), Color(1.0, 1.0, 0.88, 0.90), 1.5)
 
 		# Borde negro grueso de 2.5 px
 		var outline := PackedVector2Array([p1, p2, p3, p4, p1])
@@ -733,9 +759,9 @@ func _draw_option_panel(holder: Control, idx: int) -> void:
 
 		# Triángulo de selección '▶' saliente en la izquierda
 		var arrow_pts := PackedVector2Array([
-			Vector2(-12.0, h * 0.18),
+			Vector2(-14.0, h * 0.20),
 			Vector2(4.0, h * 0.50),
-			Vector2(-12.0, h * 0.82)
+			Vector2(-14.0, h * 0.80)
 		])
 		holder.draw_colored_polygon(arrow_pts, color_stripe_yellow)
 		holder.draw_polyline(PackedVector2Array([arrow_pts[0], arrow_pts[1], arrow_pts[2], arrow_pts[0]]), color_stripe_black, 2.5)
@@ -749,14 +775,14 @@ func _draw_option_panel(holder: Control, idx: int) -> void:
 		var p_mid_left := Vector2(slant * 0.5, h * 0.5)
 		var p_mid_right := Vector2(w - slant * 0.5, h * 0.5)
 
-		holder.draw_colored_polygon(PackedVector2Array([p1, p2, p_mid_right, p_mid_left]), Color(0.18, 0.11, 0.28))
-		holder.draw_colored_polygon(PackedVector2Array([p_mid_left, p_mid_right, p3, p4]), Color(0.10, 0.06, 0.18))
+		holder.draw_colored_polygon(PackedVector2Array([p1, p2, p_mid_right, p_mid_left]), Color(0.20, 0.13, 0.32))
+		holder.draw_colored_polygon(PackedVector2Array([p_mid_left, p_mid_right, p3, p4]), Color(0.11, 0.07, 0.20))
 
 		# Línea de bisel superior de brillo
-		holder.draw_line(p1 + Vector2(2, 2), p2 + Vector2(-2, 2), Color(0.48, 0.32, 0.68, 0.85), 1.5)
+		holder.draw_line(p1 + Vector2(2, 2), p2 + Vector2(-2, 2), Color(0.52, 0.36, 0.72, 0.75), 1.5)
 
 		var outline := PackedVector2Array([p1, p2, p3, p4, p1])
-		holder.draw_polyline(outline, Color(0.07, 0.04, 0.12), 2.0)
+		holder.draw_polyline(outline, Color(0.08, 0.05, 0.14), 2.0)
 
 # ---------------------------------------------------------------------------
 # CAPA 6: Submenú de Historia (Espacio Reservado a la Derecha)
@@ -764,8 +790,8 @@ func _draw_option_panel(holder: Control, idx: int) -> void:
 func _build_layer_6_story_submenu() -> void:
 	_story_submenu_panel = Control.new()
 	_story_submenu_panel.name = "Layer6_StorySubmenu"
-	_story_submenu_panel.position = Vector2(480.0, 90.0)
-	_story_submenu_panel.size = Vector2(190.0, 128.0)
+	_story_submenu_panel.position = Vector2(492.0, 88.0)
+	_story_submenu_panel.size = Vector2(182.0, 128.0)
 	_story_submenu_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(_story_submenu_panel)
 
@@ -778,7 +804,7 @@ func _build_layer_6_story_submenu() -> void:
 		var sub_holder := Control.new()
 		sub_holder.name = "SubOption_%s" % sub_data["id"]
 		sub_holder.position = Vector2(14.0, 44.0 + (i * 38.0))
-		sub_holder.size = Vector2(162.0, sub_h)
+		sub_holder.size = Vector2(154.0, sub_h)
 		sub_holder.mouse_filter = Control.MOUSE_FILTER_STOP
 		_story_submenu_panel.add_child(sub_holder)
 		_story_sub_nodes.append(sub_holder)
@@ -793,7 +819,7 @@ func _build_layer_6_story_submenu() -> void:
 		lbl.text = sub_data["label"]
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		lbl.position = Vector2(28.0, 0.0)
-		lbl.size = Vector2(128.0, sub_h)
+		lbl.size = Vector2(120.0, sub_h)
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if _italic_font:
 			lbl.add_theme_font_override("font", _italic_font)
@@ -914,6 +940,8 @@ func _build_layer_7_bottom_bar() -> void:
 	bar.add_child(bg)
 
 	bar.draw.connect(func():
+		# Línea divisoria superior fina y elegante
+		bar.draw_line(Vector2(0.0, 0.0), Vector2(BASE_W, 0.0), Color(0.28, 0.20, 0.38, 0.85), 1.5)
 		# Acentos diagonales amarillos en esquinas
 		for k in range(4):
 			bar.draw_line(Vector2(6.0 + k * 6.0, 24.0), Vector2(16.0 + k * 6.0, 2.0), color_stripe_yellow, 2.0)
@@ -923,7 +951,7 @@ func _build_layer_7_bottom_bar() -> void:
 	var hbox := HBoxContainer.new()
 	hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox.add_theme_constant_override("separation", 24)
+	hbox.add_theme_constant_override("separation", 28)
 	bar.add_child(hbox)
 
 	_add_bottom_key_prompt(hbox, "▲▼", "Navegar")
@@ -932,15 +960,21 @@ func _build_layer_7_bottom_bar() -> void:
 
 func _add_bottom_key_prompt(parent: HBoxContainer, key_text: String, label_text: String) -> void:
 	var item_box := HBoxContainer.new()
-	item_box.add_theme_constant_override("separation", 6)
+	item_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	item_box.add_theme_constant_override("separation", 7)
 	parent.add_child(item_box)
 
 	var key_panel := PanelContainer.new()
 	var kbox := StyleBoxFlat.new()
 	kbox.bg_color = color_stripe_yellow
-	kbox.set_corner_radius_all(2)
-	kbox.content_margin_left = 5
-	kbox.content_margin_right = 5
+	kbox.border_color = Color(0.78, 0.58, 0.12)
+	kbox.border_width_left = 1
+	kbox.border_width_top = 1
+	kbox.border_width_right = 1
+	kbox.border_width_bottom = 1
+	kbox.set_corner_radius_all(3)
+	kbox.content_margin_left = 6
+	kbox.content_margin_right = 6
 	kbox.content_margin_top = 1
 	kbox.content_margin_bottom = 1
 	key_panel.add_theme_stylebox_override("panel", kbox)
@@ -949,7 +983,7 @@ func _add_bottom_key_prompt(parent: HBoxContainer, key_text: String, label_text:
 	var lbl_key := Label.new()
 	lbl_key.text = key_text
 	lbl_key.add_theme_font_size_override("font_size", 10)
-	lbl_key.add_theme_color_override("font_color", color_stripe_black)
+	lbl_key.add_theme_color_override("font_color", Color(0.08, 0.05, 0.02))
 	if _italic_font:
 		lbl_key.add_theme_font_override("font", _italic_font)
 	key_panel.add_child(lbl_key)
@@ -957,7 +991,7 @@ func _add_bottom_key_prompt(parent: HBoxContainer, key_text: String, label_text:
 	var lbl_action := Label.new()
 	lbl_action.text = label_text
 	lbl_action.add_theme_font_size_override("font_size", 11)
-	lbl_action.add_theme_color_override("font_color", Color(0.95, 0.95, 0.95))
+	lbl_action.add_theme_color_override("font_color", Color(0.92, 0.90, 0.96))
 	if _italic_font:
 		lbl_action.add_theme_font_override("font", _italic_font)
 	item_box.add_child(lbl_action)
@@ -1007,13 +1041,13 @@ func _update_selection_visuals(animate: bool) -> void:
 		if lbl:
 			if is_selected:
 				lbl.add_theme_font_size_override("font_size", 15)
-				lbl.add_theme_color_override("font_color", Color(0.08, 0.04, 0.02))
+				lbl.add_theme_color_override("font_color", Color(0.06, 0.03, 0.01))
 				lbl.remove_theme_constant_override("outline_size")
 			else:
 				lbl.add_theme_font_size_override("font_size", 14)
-				lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0) if is_enabled else color_text_disabled)
+				lbl.add_theme_color_override("font_color", Color(0.98, 0.98, 1.0) if is_enabled else color_text_disabled)
 				lbl.add_theme_constant_override("outline_size", 2)
-				lbl.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.12))
+				lbl.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.10))
 
 		holder.queue_redraw()
 
