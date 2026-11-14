@@ -107,6 +107,43 @@ func stop_music(fade_duration: float = 0.5) -> void:
 		_current_music_path = ""
 
 # ---------------------------------------------------------------------------
+# API Pública: Ambiente
+# ---------------------------------------------------------------------------
+
+## Reproduce un sonido o bucle ambiental en el bus Ambience.
+func play_ambience(stream_or_path, fade_duration: float = 0.5, volume_db: float = 0.0) -> void:
+	var stream: AudioStream = _resolve_stream(stream_or_path)
+	if not stream or not _ambience_player:
+		return
+
+	if fade_duration > 0.0 and _ambience_player.playing:
+		var tw := create_tween()
+		tw.tween_property(_ambience_player, "volume_db", -80.0, fade_duration * 0.5)
+		tw.tween_callback(func():
+			_ambience_player.stream = stream
+			_ambience_player.volume_db = -80.0
+			_ambience_player.play()
+			var tw_in := create_tween()
+			tw_in.tween_property(_ambience_player, "volume_db", volume_db, fade_duration * 0.5)
+		)
+	else:
+		_ambience_player.stream = stream
+		_ambience_player.volume_db = volume_db
+		_ambience_player.play()
+
+func stop_ambience(fade_duration: float = 0.5) -> void:
+	if not _ambience_player or not _ambience_player.playing:
+		return
+	if fade_duration > 0.0:
+		var tw := create_tween()
+		tw.tween_property(_ambience_player, "volume_db", -80.0, fade_duration)
+		tw.tween_callback(func():
+			_ambience_player.stop()
+		)
+	else:
+		_ambience_player.stop()
+
+# ---------------------------------------------------------------------------
 # API Pública: Efectos de Sonido (SFX)
 # ---------------------------------------------------------------------------
 

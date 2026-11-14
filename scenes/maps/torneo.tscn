@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://torneomap02"]
 
-[ext_resource type="Script" uid="uid://bdy2ui7k3s1gd" path="res://scripts/maps/combat_stage.gd" id="1_stage"]
+[ext_resource type="Script" path="res://scripts/maps/torneo_stage.gd" id="1_stage"]
 [ext_resource type="Texture2D" uid="uid://cr8dx87v7js2i" path="res://assets/maps/torneo_artes_marciales.png" id="2_bg"]
 [ext_resource type="Script" uid="uid://dm21o2burc2i5" path="res://scripts/ui/health_bar_ui.gd" id="3_health"]
 [ext_resource type="Script" uid="uid://o83hy2l6ax0m" path="res://scripts/ui/energy_bar_ui.gd" id="4_energy"]
