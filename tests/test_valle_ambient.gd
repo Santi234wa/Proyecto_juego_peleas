@@ -60,6 +60,15 @@ func _run_validation() -> void:
 		_assert(ws != null and ws > 0.0, "Parámetro wind_speed activo en arboledas (%.2f)." % ws)
 		_assert(ss != null and ss > 0.0, "Parámetro sway_strength activo en arboledas (%.2f px)." % ss)
 
+	var sky_clouds_node = bg.get_node_or_null("ValleySkyClouds") if bg else null
+	_assert(sky_clouds_node != null, "Componente ValleySkyClouds para nubes pintadas en el cielo presente.")
+	if sky_clouds_node and sky_clouds_node.get("_material"):
+		var mat = sky_clouds_node.get("_material") as ShaderMaterial
+		var spd = mat.get_shader_parameter("speed")
+		var sx = mat.get_shader_parameter("sway_x")
+		_assert(spd != null and spd > 0.0, "Parámetro speed activo en nubes del cielo (%.2f)." % spd)
+		_assert(sx != null and sx > 0.0, "Parámetro sway_x activo en nubes del cielo (%.2f px)." % sx)
+
 	var clouds_node = stage.get_node_or_null("ValleyClouds")
 	_assert(clouds_node != null, "Componente ValleyClouds para cirros del atardecer presente.")
 
@@ -123,6 +132,8 @@ func _run_validation() -> void:
 	# 5. Verificar que tanto los árboles como las nubes y el agua avanzaron
 	if trees_node:
 		_assert(trees_node.elapsed > 0.0, "Reloj de arboledas avanzó continuamente (elapsed: %.2f s)." % trees_node.elapsed)
+	if sky_clouds_node:
+		_assert(sky_clouds_node.elapsed > 0.0, "Reloj de nubes del cielo avanzó continuamente (elapsed: %.2f s)." % sky_clouds_node.elapsed)
 	if clouds_node:
 		_assert(clouds_node._offset_x > 0.0, "Nubes del atardecer se desplazaron continuamente (offset_x: %.2f px)." % clouds_node._offset_x)
 

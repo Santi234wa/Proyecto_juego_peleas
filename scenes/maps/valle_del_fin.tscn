@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/maps/valley_ambience.gd" id="5_ambience"]
 [ext_resource type="Script" path="res://scripts/maps/valley_trees.gd" id="6_trees"]
 [ext_resource type="Script" path="res://scripts/maps/valley_ambient_clouds.gd" id="7_clouds"]
+[ext_resource type="Script" path="res://scripts/maps/valley_clouds.gd" id="8_skyclouds"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1300, 80)
@@ -30,6 +31,9 @@ script = ExtResource("5_ambience")
 
 [node name="ValleyTrees" type="Node2D" parent="Background"]
 script = ExtResource("6_trees")
+
+[node name="ValleySkyClouds" type="Node2D" parent="Background"]
+script = ExtResource("8_skyclouds")
 
 [node name="ValleyClouds" type="Node2D" parent="."]
 script = ExtResource("7_clouds")
