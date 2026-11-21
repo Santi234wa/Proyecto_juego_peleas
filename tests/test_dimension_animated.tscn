@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c8m2d4r8x5t1q"]
+
+[ext_resource type="Script" path="res://tests/test_dimension_animated.gd" id="1_test"]
+
+[node name="TestDimensionAnimated" type="Node2D"]
+script = ExtResource("1_test")

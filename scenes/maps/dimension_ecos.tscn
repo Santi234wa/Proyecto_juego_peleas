@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dm21o2burc2i5" path="res://scripts/ui/health_bar_ui.gd" id="3_health"]
 [ext_resource type="Script" uid="uid://o83hy2l6ax0m" path="res://scripts/ui/energy_bar_ui.gd" id="4_energy"]
 [ext_resource type="Script" path="res://scripts/maps/dimension_ambience.gd" id="5_ambience"]
+[ext_resource type="Script" path="res://scripts/maps/dimension_objects.gd" id="6_objects"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1300, 80)
@@ -25,6 +26,9 @@ texture = ExtResource("2_bg")
 
 [node name="DimensionAmbience" type="Node2D" parent="Background"]
 script = ExtResource("5_ambience")
+
+[node name="DimensionObjects" type="Node2D" parent="Background"]
+script = ExtResource("6_objects")
 
 [node name="Ground" type="StaticBody2D" parent="." unique_id=576298077]
 collision_mask = 0
