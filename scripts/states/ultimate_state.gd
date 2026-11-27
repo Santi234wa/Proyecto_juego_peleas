@@ -165,7 +165,7 @@ func _play_sequence() -> void:
 	_shake_camera(4.0, 0.5)
 
 	# Tiempo de acumulación de poder
-	await get_tree().create_timer(0.55).timeout
+	await get_tree().create_timer(0.55, false).timeout
 	if not _active or not is_instance_valid(self):
 		return
 
@@ -278,7 +278,7 @@ func _closeup(vp: Vector2) -> void:
 		var amp := lerpf(1.0, 6.0, float(i) / steps)
 		var dy := amp if i % 2 == 0 else -amp
 		tw.tween_property(panel, "position:y", final_pos.y + dy, 0.04)
-	await get_tree().create_timer(closeup_time).timeout
+	await get_tree().create_timer(closeup_time, false).timeout
 	if not _active or not is_instance_valid(self):
 		return
 	var out := _tween()
@@ -302,7 +302,7 @@ func _fire_beam() -> void:
 	var t := 0.0
 	while t < orb_time:
 		_spawn_converge(origin)
-		await get_tree().create_timer(0.06).timeout
+		await get_tree().create_timer(0.06, false).timeout
 		if not _active or not is_instance_valid(self):
 			return
 		t += 0.06
@@ -337,7 +337,7 @@ func _fire_beam() -> void:
 	while e < beam_time:
 		for i in 3:
 			_spawn_shard(origin)
-		await get_tree().create_timer(0.05).timeout
+		await get_tree().create_timer(0.05, false).timeout
 		if not _active or not is_instance_valid(self):
 			return
 		e += 0.05

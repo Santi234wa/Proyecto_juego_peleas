@@ -42,6 +42,11 @@ func _setup_state_machine() -> void:
 		ki_node.name = "Special"
 		state_machine.add_child(ki_node)
 
+	if not state_machine.has_node("Ultimate"):
+		var ultimate := preload("res://scripts/states/vegetto_ultimate_state.gd").new()
+		ultimate.name = "Ultimate"
+		state_machine.add_child(ultimate)
+
 	# Remover estado de transformación si existe en la jerarquía
 	if state_machine.has_node("Transforming"):
 		var old_t = state_machine.get_node("Transforming")

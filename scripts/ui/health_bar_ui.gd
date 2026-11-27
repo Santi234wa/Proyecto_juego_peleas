@@ -43,6 +43,7 @@ var _ghost_tween: Tween = null
 var _character_node: Node = null
 
 func _ready() -> void:
+	call_deferred("_install_manga_hud")
 	min_value = 0.0
 	show_percentage = false
 
@@ -264,3 +265,9 @@ func _ensure_round_timer() -> void:
 	var timer_ui := RoundTimerUI.new()
 	timer_ui.name = "RoundTimerUI"
 	parent_node.add_child(timer_ui)
+
+func _install_manga_hud() -> void:
+	if not get_parent().has_node("MangaCombatHUD"):
+		var hud := preload("res://scripts/ui/combat_hud.gd").new()
+		hud.name = "MangaCombatHUD"
+		get_parent().add_child(hud)

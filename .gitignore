@@ -1,3 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Local test runs and temporary editor profiles
+/.codex-temp-appdata/
+/tools/*.log

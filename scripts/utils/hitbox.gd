@@ -64,6 +64,9 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 
 	_hit_targets.append(area)
+	var defender=area.get("owner_character")
+	if defender is CharacterBase and defender.try_perfect_guard(owner_character):
+		return
 	emit_signal("hit_registered", area, damage)
 
 	if area.has_method("receive_hit"):

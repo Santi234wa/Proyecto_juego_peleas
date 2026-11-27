@@ -15,6 +15,9 @@ func _ready() -> void:
 	_cleanup_stray_fighters()
 	_spawn_selected_fighters()
 	_bind_combat_hud()
+	add_child(preload("res://scripts/ui/pause_menu.gd").new())
+	if GameData.current_mode == GameData.GameMode.TRAINING:
+		_build_training_controls()
 	var game_data := get_node_or_null("/root/GameData")
 	if game_data and game_data.has_method("begin_combat_tracking"):
 		game_data.begin_combat_tracking()
@@ -33,6 +36,9 @@ func _cleanup_stray_fighters() -> void:
 	for child in get_children():
 		if child is CharacterBase:
 			child.queue_free()
+
+func _build_training_controls() -> void:
+	add_child(preload("res://scripts/ui/training_lab.gd").new())
 
 func _spawn_selected_fighters() -> void:
 	var gdata = get_node_or_null("/root/GameData")
@@ -113,4 +119,3 @@ func _bind_combat_hud() -> void:
 	if not p2_energy: p2_energy = find_child("P2_EnergyBar", true, false)
 	if p2_energy and player2 and p2_energy.has_method("bind_character"):
 		p2_energy.bind_character(player2)
-

@@ -54,7 +54,7 @@ func _setup_state_machine() -> void:
 
 	# Estado Ultimate
 	if not state_machine.has_node("Ultimate"):
-		var ult_node := UltimateState.new()
+		var ult_node := preload("res://scripts/states/madara_ultimate_state.gd").new()
 		ult_node.name = "Ultimate"
 		state_machine.add_child(ult_node)
 
@@ -135,7 +135,7 @@ func take_damage(amount: float, attacker: Node = null) -> void:
 		var max_hp: float = data.max_health if data else 100.0
 		var final_dmg: float = effective * 0.5 if is_blocked else effective
 		var health_before := current_health
-		current_health = maxf(0.0, current_health - final_dmg)
+		current_health = max_hp if _is_training_mode() else maxf(0.0, current_health - final_dmg)
 		_record_combat_hit_from(attacker, health_before - current_health)
 		emit_signal("health_changed", current_health, max_hp)
 		_flash_hit()

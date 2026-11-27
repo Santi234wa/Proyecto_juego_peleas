@@ -177,7 +177,7 @@ func _build_ui() -> void:
 	versus.size = Vector2(212, 18)
 	versus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	matchup.add_child(versus)
-	var mode_name := "VS CPU" if gdata and gdata.current_mode == gdata.GameMode.VS_AI else "COMBATE LOCAL"
+	var mode_name := "ENTRENAMIENTO" if gdata and gdata.current_mode == gdata.GameMode.TRAINING else ("VS CPU" if gdata and gdata.current_mode == gdata.GameMode.VS_AI else "COMBATE LOCAL")
 	var mode_label := _label(mode_name, 8, PAPER)
 	mode_label.position = Vector2(14, 24)
 	mode_label.size = Vector2(184, 14)

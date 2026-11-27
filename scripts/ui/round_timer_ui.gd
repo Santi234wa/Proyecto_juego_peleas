@@ -54,6 +54,11 @@ func _ready() -> void:
 		game_data.round_ended.connect(_on_round_ended)
 
 func _process(delta: float) -> void:
+	if GameData.current_mode == GameData.GameMode.TRAINING:
+		is_timer_active = false
+		_timer_label.text = "∞"
+		_round_label.text = "PRÁCTICA"
+		return
 	if not is_timer_active or _time_remaining <= 0.0:
 		return
 

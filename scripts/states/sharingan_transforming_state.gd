@@ -60,7 +60,7 @@ func _play_sequence() -> void:
 		if elapsed >= next_ring:
 			_spawn_ring(1.5, 0.45)
 			next_ring += 0.35
-		await get_tree().create_timer(0.08).timeout
+		await get_tree().create_timer(0.08, false).timeout
 		if not _active or not is_instance_valid(self):
 			return
 		elapsed += 0.08
@@ -102,7 +102,7 @@ func _play_sequence() -> void:
 		var st: Tween = _tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		st.tween_property(_sprite, "scale", _sprite_scale0, hold_time)
 
-	await get_tree().create_timer(hold_time).timeout
+	await get_tree().create_timer(hold_time, false).timeout
 	if not _active or not is_instance_valid(self):
 		return
 

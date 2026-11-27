@@ -9,6 +9,9 @@ display_name = "Goku"
 max_health = 110.0
 move_speed = 200.0
 damage_basic = 11.0
+attack_duration = 0.40
+attack_active_start = 0.09
+attack_active_end = 0.23
 damage_special = 24.0
 energy_cost_special = 20.0
 transform_name = "Super Saiyan"
@@ -17,3 +20,5 @@ ki_drain_per_second = 7.0
 sprite_dir_select = "res://assets/sprites/goku/select_idle"
 alt_tint = Color(0.65, 0.95, 0.75, 1)
 dialogue_key = "goku_story"
+
+

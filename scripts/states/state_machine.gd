@@ -23,6 +23,10 @@ signal state_changed(previous: String, next: String)
 ## Registra todos los estados hijos, inyecta referencias y entra al estado inicial.
 ## Llamar desde el personaje en _ready().
 func init(owner_character, initial_state_name: String) -> void:
+	if not has_node("Dash"):
+		var dash := preload("res://scripts/states/dash_state.gd").new()
+		dash.name = "Dash"
+		add_child(dash)
 	for child in get_children():
 		if child is CharacterState:
 			child.character    = owner_character

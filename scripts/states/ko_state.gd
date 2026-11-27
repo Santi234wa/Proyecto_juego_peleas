@@ -259,7 +259,7 @@ func _show_round_prompt(game_data: Node, winner_key: String, defeated_name: Stri
 func _wait_real_time(seconds: float) -> void:
 	var tree := get_tree()
 	if tree:
-		await tree.create_timer(seconds, true, false, true).timeout
+		await tree.create_timer(seconds, false, false, true).timeout
 
 func _restore_time_scale() -> void:
 	if _hitstop_active:

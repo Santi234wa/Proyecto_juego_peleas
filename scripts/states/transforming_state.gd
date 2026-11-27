@@ -109,7 +109,7 @@ func _play_sequence() -> void:
 		if elapsed >= next_ring:
 			_spawn_ring(1.6, 0.5)
 			next_ring += 0.35
-		await get_tree().create_timer(0.1).timeout
+		await get_tree().create_timer(0.1, false).timeout
 		if not _active or not is_instance_valid(self):
 			return
 		elapsed += 0.1
@@ -146,7 +146,7 @@ func _play_sequence() -> void:
 		var st: Tween = _tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		st.tween_property(_sprite, "scale", _sprite_scale0, hold_time)
 
-	await get_tree().create_timer(hold_time).timeout
+	await get_tree().create_timer(hold_time, false).timeout
 	if not _active or not is_instance_valid(self):
 		return
 
@@ -166,7 +166,7 @@ func _play_sequence() -> void:
 func _hitstop(time: float) -> void:
 	Engine.time_scale = 0.05
 	# ignore_time_scale = true en el timer
-	await get_tree().create_timer(time, true, false, true).timeout
+	await get_tree().create_timer(time, false, false, true).timeout
 	Engine.time_scale = 1.0
 
 func _make_dim() -> ColorRect:
@@ -274,7 +274,7 @@ func _spawn_lightning() -> void:
 	character.add_child(bolt)
 	_temp.append(bolt)
 
-	get_tree().create_timer(0.07).timeout.connect(func():
+	get_tree().create_timer(0.07, false).timeout.connect(func():
 		if is_instance_valid(bolt):
 			bolt.queue_free()
 	)

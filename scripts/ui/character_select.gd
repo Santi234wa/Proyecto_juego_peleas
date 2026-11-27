@@ -887,6 +887,8 @@ func _toggle_vs_ai_mode() -> void:
 	_set_vs_ai_mode(not _vs_ai_mode)
 
 func _set_vs_ai_mode(enabled: bool) -> void:
+	if GameData.current_mode == GameData.GameMode.TRAINING:
+		return
 	if _match_starting:
 		return
 	_vs_ai_mode = enabled
@@ -896,6 +898,12 @@ func _set_vs_ai_mode(enabled: bool) -> void:
 
 func _update_mode_button_visuals() -> void:
 	if not _btn_mode_ai or not _btn_mode_local:
+		return
+	if GameData.current_mode == GameData.GameMode.TRAINING:
+		_btn_mode_ai.hide()
+		_btn_mode_local.text = "PRÁCTICA"
+		_btn_mode_local.disabled = true
+		_lbl_mode_hint.text = "ELIGE J1 Y EL RIVAL DE PRÁCTICA"
 		return
 	_style_mode_button(_btn_mode_ai, _vs_ai_mode)
 	_style_mode_button(_btn_mode_local, not _vs_ai_mode)
@@ -1401,7 +1409,9 @@ func _check_both_ready() -> void:
 		if gdata:
 			gdata.player1_data = p1_final
 			gdata.player2_data = p2_final
-			if _vs_ai_mode:
+			if gdata.current_mode == gdata.GameMode.TRAINING:
+				pass
+			elif _vs_ai_mode:
 				gdata.current_mode = gdata.GameMode.VS_AI
 				print("[Selección] 🤖 Modo guardado: VS_AI. P1: %s vs IA: %s" % [p1_final.display_name, p2_final.display_name])
 			else:

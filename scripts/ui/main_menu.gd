@@ -76,7 +76,7 @@ const OPTIONS_DEF: Array[Dictionary] = [
 	{"id": "story",    "label": "Modo historia", "icon": "res://assets/ui/menu/icon_story.png",    "icon_tag": "BOOK",  "enabled": true},
 	{"id": "local",    "label": "Modo local",    "icon": "res://assets/ui/menu/icon_local.png",    "icon_tag": "SWORD", "enabled": true},
 	{"id": "vs_ai",    "label": "Vs IA",         "icon": "res://assets/ui/menu/icon_vs_ai.png",    "icon_tag": "VS",    "enabled": true},
-	{"id": "training", "label": "Entrenamiento", "icon": "res://assets/ui/menu/icon_training.png", "icon_tag": "BELL",  "enabled": false},
+	{"id": "training", "label": "Entrenamiento", "icon": "res://assets/ui/menu/icon_training.png", "icon_tag": "BELL",  "enabled": true},
 	{"id": "shop",     "label": "Tienda",        "icon": "res://assets/ui/menu/icon_shop.png",     "icon_tag": "CART",  "enabled": false},
 	{"id": "exit",     "label": "Salir",         "icon": "res://assets/ui/menu/icon_exit.png",     "icon_tag": "EXIT",  "enabled": true},
 ]
@@ -1148,6 +1148,13 @@ func _activate_current_option() -> void:
 				get_tree().change_scene_to_file(target_scene)
 			else:
 				push_error("MainMenu: No se encontró la escena '%s'." % target_scene)
+		"training":
+			var gdata = get_node_or_null("/root/GameData")
+			if gdata:
+				gdata.current_mode = gdata.GameMode.TRAINING
+			var target_scene := "res://scenes/ui/character_select.tscn"
+			if ResourceLoader.exists(target_scene):
+				get_tree().change_scene_to_file(target_scene)
 		"vs_ai":
 			print("[Menú] 🤖 Iniciando Selección de Personaje (VS IA)...")
 			var gdata = get_node_or_null("/root/GameData")

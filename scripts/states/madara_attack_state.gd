@@ -8,7 +8,7 @@
 class_name MadaraAttackState
 extends AttackState
 
-const COMBO_RESET_DELAY: float = 0.85
+const COMBO_RESET_DELAY: float = 0.40
 
 var combo_step: int = 1
 var _last_attack_time: float = -999.0
@@ -56,14 +56,14 @@ func _setup_combo_step(step: int) -> void:
 			_step_active_start = 0.06 if is_tf else 0.08
 			_step_active_end = 0.18 if is_tf else 0.22
 			_step_damage = base_dmg
-			_step_knockback = Vector2(90.0 if is_tf else 70.0, 0.0)
+			_step_knockback = Vector2(28.0, 0.0)
 		2:
 			_step_anim = "punch_2"
 			_step_duration = 0.28 if is_tf else 0.34
 			_step_active_start = 0.06 if is_tf else 0.08
 			_step_active_end = 0.18 if is_tf else 0.22
 			_step_damage = base_dmg * 1.15
-			_step_knockback = Vector2(130.0 if is_tf else 95.0, 0.0)
+			_step_knockback = Vector2(36.0, 0.0)
 		3:
 			_step_anim = "kick"
 			_step_duration = 0.38 if is_tf else 0.44
@@ -94,7 +94,7 @@ func physics_update(delta: float) -> void:
 	_elapsed += delta
 
 	# Buffer de siguiente ataque si el jugador presiona atacar durante la animación
-	if not _buffered_next_attack and _elapsed >= _step_active_start:
+	if not _buffered_next_attack and _elapsed >= 0.035:
 		if InputManager.is_action_just_pressed(character.player_id, "attack"):
 			_buffered_next_attack = true
 
@@ -115,12 +115,13 @@ func physics_update(delta: float) -> void:
 			_hitbox.deactivate()
 
 	# Fin del ataque actual
-	if _elapsed >= _step_duration:
+	if (_buffered_next_attack and combo_step < 3 and _elapsed >= _step_active_end + 0.04) or _elapsed >= _step_duration:
 		_advance_combo()
 
 func _advance_combo() -> void:
 	_last_attack_time = Time.get_ticks_msec() / 1000.0
 
+	var can_chain := _buffered_next_attack and combo_step < 3
 	# Bucle de tres golpes: 1 → 2 → 3 → 1 ...
 	if combo_step == 1:
 		combo_step = 2
@@ -129,13 +130,15 @@ func _advance_combo() -> void:
 	else:
 		combo_step = 1
 
-	if _buffered_next_attack:
+	if can_chain:
 		# Encadenar inmediatamente el siguiente golpe del combo
 		enter()
 	else:
 		state_machine.transition_to("Idle")
 
 func exit() -> void:
+	if _elapsed < _step_active_end:
+		combo_step = 1
 	_last_attack_time = Time.get_ticks_msec() / 1000.0
 	if _hitbox:
 		_hitbox.deactivate()

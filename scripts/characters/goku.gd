@@ -39,7 +39,7 @@ func _setup_state_machine() -> void:
 		state_machine.add_child(sp_node)
 
 	if not state_machine.has_node("Ultimate"):
-		var ult_node := UltimateState.new()
+		var ult_node := preload("res://scripts/states/goku_sheet_ultimate_state.gd").new()
 		ult_node.name = "Ultimate"
 		state_machine.add_child(ult_node)
 

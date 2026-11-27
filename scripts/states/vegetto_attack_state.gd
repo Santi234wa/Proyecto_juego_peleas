@@ -1,15 +1,9 @@
 ## vegetto_attack_state.gd
-## Combo de combate definitivo de Vegetto:
-##   Golpe 1: Puñetazo veloz (punch_1)
-##   Golpe 2: Gancho directo contundente (punch_2)
-##   Golpe 3: Patada ciclónica ascendente (kick)
-##   Golpe 4: Ráfaga brutal de golpes continuos (combo)
-##   Bucle: 1 → 2 → 3 → 4 → 1
-## Si pasan más de COMBO_RESET_DELAY segundos sin atacar, el combo se reinicia al paso 1.
+## Combo básico: puño → puño → patada. La patada completa su recuperación.
 class_name VegettoAttackState
 extends AttackState
 
-const COMBO_RESET_DELAY: float = 0.85
+const COMBO_RESET_DELAY: float = 0.40
 
 var combo_step: int = 1
 var _last_attack_time: float = -999.0
@@ -18,7 +12,7 @@ var _step_duration: float = 0.34
 var _step_active_start: float = 0.08
 var _step_active_end: float = 0.22
 var _step_damage: float = 11.0
-var _step_knockback: Vector2 = Vector2(80.0, 0.0)
+var _step_knockback: Vector2 = Vector2(28.0, 0.0)
 var _step_lunge: float = 50.0
 var _step_anim: String = "punch_1"
 
@@ -52,7 +46,7 @@ func _setup_combo_step(step: int) -> void:
 			_step_active_start = 0.06
 			_step_active_end = 0.18
 			_step_damage = base_dmg
-			_step_knockback = Vector2(80.0, 0.0)
+			_step_knockback = Vector2(28.0, 0.0)
 			_step_lunge = 60.0
 		2:
 			_step_anim = "punch_2"
@@ -60,7 +54,7 @@ func _setup_combo_step(step: int) -> void:
 			_step_active_start = 0.06
 			_step_active_end = 0.18
 			_step_damage = base_dmg * 1.15
-			_step_knockback = Vector2(100.0, 0.0)
+			_step_knockback = Vector2(36.0, 0.0)
 			_step_lunge = 80.0
 		3:
 			_step_anim = "kick"
@@ -70,14 +64,6 @@ func _setup_combo_step(step: int) -> void:
 			_step_damage = base_dmg * 1.35
 			_step_knockback = Vector2(140.0, -30.0)
 			_step_lunge = 90.0
-		4:
-			_step_anim = "combo"
-			_step_duration = 0.42
-			_step_active_start = 0.07
-			_step_active_end = 0.32
-			_step_damage = base_dmg * 1.70
-			_step_knockback = Vector2(200.0, -50.0)
-			_step_lunge = 110.0
 
 func physics_update(delta: float) -> void:
 	if not character.is_on_floor():
@@ -95,7 +81,7 @@ func physics_update(delta: float) -> void:
 		character.velocity.x = 0.0
 
 	# Buffer de ataque
-	if _elapsed > 0.10 and InputManager.is_action_just_pressed(character.player_id, "attack"):
+	if _elapsed > 0.035 and InputManager.is_action_just_pressed(character.player_id, "attack"):
 		_buffered_next_attack = true
 
 	# Gestión de frames activos de la Hitbox
@@ -104,8 +90,8 @@ func physics_update(delta: float) -> void:
 			_hitbox_was_active = true
 			if _hitbox:
 				var eff_dmg: float = character.get_effective_damage(_step_damage)
-				_hitbox.activate(eff_dmg)
 				_hitbox.knockback_vector = Vector2(_step_knockback.x * dir_x, _step_knockback.y)
+				_hitbox.activate(eff_dmg)
 		elif _hitbox:
 			_hitbox.check_overlaps()
 	elif _elapsed >= _step_active_end and _hitbox_was_active:
@@ -114,9 +100,9 @@ func physics_update(delta: float) -> void:
 			_hitbox.deactivate()
 
 	# Fin del paso de ataque
-	if _elapsed >= _step_duration:
+	if (_buffered_next_attack and combo_step < 3 and _elapsed >= _step_active_end + 0.04) or _elapsed >= _step_duration:
 		_last_attack_time = Time.get_ticks_msec() / 1000.0
-		if _buffered_next_attack:
+		if _buffered_next_attack and combo_step < 3:
 			_advance_combo()
 			enter()
 			return
@@ -127,10 +113,12 @@ func physics_update(delta: float) -> void:
 
 func _advance_combo() -> void:
 	combo_step += 1
-	if combo_step > 4:
+	if combo_step > 3:
 		combo_step = 1
 
 func exit() -> void:
+	if _elapsed < _step_active_end:
+		combo_step = 1
 	if _hitbox:
 		_hitbox.deactivate()
 	_hitbox_was_active = false

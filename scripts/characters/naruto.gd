@@ -8,9 +8,7 @@ const NarutoSpecialStateRef = preload("res://scripts/states/naruto_special_state
 const EcosNarutoTransformingStateRef = preload("res://scripts/states/ecos_naruto_transforming_state.gd")
 
 func _ready() -> void:
-	# Por defecto, Naruto inicia como Jugador 2 en modo versus
-	if player_id == 1:
-		player_id = 2
+	# CombatStage assigns the player before adding this fighter to the tree.
 	super._ready()
 
 func _setup_state_machine() -> void:
@@ -45,7 +43,7 @@ func _setup_state_machine() -> void:
 		state_machine.add_child(sp_node)
 
 	if not state_machine.has_node("Ultimate"):
-		var ult_node := UltimateState.new()
+		var ult_node := preload("res://scripts/states/naruto_ultimate_state.gd").new()
 		ult_node.name = "Ultimate"
 		state_machine.add_child(ult_node)
 

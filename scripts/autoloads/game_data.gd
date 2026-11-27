@@ -44,7 +44,8 @@ var _combo_last_hit_msec: Dictionary = {}
 # ---------------------------------------------------------------------------
 # Modo de juego
 # ---------------------------------------------------------------------------
-enum GameMode { STORY, LOCAL, VS_AI }
+enum GameMode { STORY, LOCAL, VS_AI, TRAINING }
+const ULTIMATE_KI_COST := 70.0
 var current_mode: GameMode = GameMode.LOCAL
 
 ## Dificultad de la IA: 0 = fácil, 1 = normal, 2 = difícil.
@@ -75,6 +76,8 @@ func _process(delta: float) -> void:
 
 ## Registra el final de una ronda y verifica si hay ganador de partida.
 func report_round_winner(winner_key: String) -> void:
+	if current_mode == GameMode.TRAINING:
+		return
 	if winner_key not in ["player1", "player2"]:
 		push_warning("GameData: ganador de ronda no válido: %s" % winner_key)
 		return

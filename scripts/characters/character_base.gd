@@ -13,6 +13,9 @@ const GRAVITY: float = 980.0
 # Señales (Patrón Observer)
 # ---------------------------------------------------------------------------
 signal health_changed(current: float, maximum: float)
+## Observación de impactos aceptados, incluido entrenamiento con vida infinita.
+signal damage_received(amount: float, attacker: Node, blocked: bool)
+signal perfect_guard_performed(attacker: Node)
 signal energy_changed(current: float, maximum: float)
 signal character_died()
 signal transformation_started(transform_name: String)
@@ -36,6 +39,16 @@ var is_transforming: bool = false
 var invulnerable: bool = false
 var is_facing_right: bool = true
 var is_blocked: bool = false
+const PERFECT_GUARD_WINDOW := 0.14
+const PERFECT_GUARD_COOLDOWN := 0.65
+var perfect_guard_remaining := 0.0
+var perfect_guard_cooldown := 0.0
+var guard_counter_remaining := 0.0
+var dash_direction: float = 1.0
+var dash_cooldown: float = 0.0
+var _dash_tap_direction: int = 0
+var _dash_tap_remaining: float = 0.0
+const DASH_TAP_WINDOW: float = 0.24
 
 var _speed_mult: float = 1.0
 var _damage_mult: float = 1.0
@@ -94,13 +107,23 @@ func _apply_game_data_override() -> void:
 			modulate = data.alt_tint
 
 func _physics_process(delta: float) -> void:
+	perfect_guard_remaining=maxf(0,perfect_guard_remaining-delta)
+	perfect_guard_cooldown=maxf(0,perfect_guard_cooldown-delta)
+	guard_counter_remaining=maxf(0,guard_counter_remaining-delta)
+	_update_dash_input(delta)
 	if state_machine:
 		state_machine.physics_update(delta)
 	move_and_slide()
+	var training := _is_training_mode()
+	if training:
+		var training_max_energy: float = data.max_energy if data else 100.0
+		if current_energy != training_max_energy:
+			current_energy = training_max_energy
+			emit_signal("energy_changed", current_energy, training_max_energy)
 
 	# ── Drenaje dinámico de Ki mientras está transformado ───────────────
-	if is_transformed:
-		if not invulnerable:
+	if is_transformed and not training:
+		if not invulnerable and not (state_machine and state_machine.current_state and state_machine.current_state.name == "Ultimate"):
 			var drain: float = (data.ki_drain_per_second if data else 8.0) * delta
 			current_energy = maxf(0.0, current_energy - drain)
 			var max_e: float = data.max_energy if data else 100.0
@@ -117,6 +140,37 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if state_machine:
 		state_machine.process_update(delta)
+
+func _update_dash_input(delta: float) -> void:
+	dash_cooldown = maxf(0.0, dash_cooldown - delta)
+	_dash_tap_remaining = maxf(0.0, _dash_tap_remaining - delta)
+	if not state_machine or not state_machine.current_state:
+		return
+	if current_health <= 0.0 or not is_on_floor() or dash_cooldown > 0.0 or state_machine.current_state.name not in ["Idle", "Walk"]:
+		_dash_tap_direction = 0
+		_dash_tap_remaining = 0.0
+		return
+	var left: bool = InputManager.is_action_just_pressed(player_id, "left")
+	var right: bool = InputManager.is_action_just_pressed(player_id, "right")
+	if InputManager.is_action_held(player_id, "left") and InputManager.is_action_held(player_id, "right"):
+		_dash_tap_direction = 0
+		_dash_tap_remaining = 0.0
+		return
+	if left == right:
+		return
+	var direction := -1 if left else 1
+	if _register_dash_tap(direction):
+		dash_direction = float(direction)
+		state_machine.transition_to("Dash")
+
+func _register_dash_tap(direction: int) -> bool:
+	if _dash_tap_direction == direction and _dash_tap_remaining > 0.0:
+		_dash_tap_direction = 0
+		_dash_tap_remaining = 0.0
+		return true
+	_dash_tap_direction = direction
+	_dash_tap_remaining = DASH_TAP_WINDOW
+	return false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if state_machine:
@@ -141,7 +195,7 @@ func _initialize_stats() -> void:
 		current_energy = 0.0
 		return
 	current_health = data.max_health
-	current_energy = 0.0
+	current_energy = data.max_energy if _is_training_mode() else 0.0
 
 func _setup_state_machine() -> void:
 	if state_machine:
@@ -166,6 +220,34 @@ func apply_knockback(force: Vector2) -> void:
 		return
 	velocity = force
 
+## Only a fresh block press opens the window; holding guard never rearms it.
+func begin_guard() -> void:
+	perfect_guard_remaining=0
+	guard_counter_remaining=0
+	if perfect_guard_cooldown<=0 and InputManager.is_action_just_pressed(player_id,"block"):
+		perfect_guard_remaining=PERFECT_GUARD_WINDOW
+		perfect_guard_cooldown=PERFECT_GUARD_COOLDOWN
+
+## Called only by melee hitboxes, before damage, hit feedback and knockback.
+func try_perfect_guard(attacker: Node) -> bool:
+	if not is_blocked or perfect_guard_remaining<=0 or current_health<=0 or invulnerable:
+		return false
+	if not is_instance_valid(attacker) or attacker==self or not attacker is CharacterBase:
+		return false
+	if not state_machine or state_machine.current_state.name!="Blocking": return false
+	if attacker.state_machine and attacker.state_machine.current_state.name=="Ultimate": return false
+	var offset: float=attacker.global_position.x-global_position.x
+	if absf(offset)>1 and (offset>0)!=is_facing_right: return false
+	perfect_guard_remaining=0
+	guard_counter_remaining=0.30
+	velocity.x=0
+	gain_energy(10.0)
+	perfect_guard_performed.emit(attacker)
+	var fx=preload("res://scripts/effects/perfect_guard_fx.gd").new()
+	fx.fighter=self
+	get_parent().add_child(fx)
+	return true
+
 # ---------------------------------------------------------------------------
 # API pública de combate
 # ---------------------------------------------------------------------------
@@ -178,8 +260,9 @@ func take_damage(amount: float, attacker: Node = null) -> void:
 	var max_hp: float = data.max_health if data else 100.0
 	var effective: float = amount * 0.5 if is_blocked else amount
 	var health_before := current_health
-	current_health = maxf(0.0, current_health - effective)
-	_record_combat_hit_from(attacker, health_before - current_health)
+	current_health = max_hp if _is_training_mode() else maxf(0.0, current_health - effective)
+	_record_combat_hit_from(attacker, effective if _is_training_mode() else health_before - current_health)
+	damage_received.emit(effective if _is_training_mode() else health_before-current_health, attacker, is_blocked)
 	emit_signal("health_changed", current_health, max_hp)
 
 	# Feedback visual de impacto (parpadeo rojo)
@@ -197,7 +280,11 @@ func take_damage(amount: float, attacker: Node = null) -> void:
 			state_machine.transition_to("KO")
 	else:
 		if not is_blocked and state_machine and state_machine.current_state and state_machine.current_state.name != "KO":
-			state_machine.transition_to("Hurt")
+			if state_machine.current_state.name == "Hurt":
+				# Cada golpe nuevo renueva el hitstun del combo.
+				state_machine.current_state.enter()
+			else:
+				state_machine.transition_to("Hurt")
 
 func _record_combat_hit_from(attacker: Node, applied_damage: float) -> void:
 	if not attacker or not is_instance_valid(attacker) or applied_damage <= 0.0:
@@ -212,18 +299,28 @@ func _record_combat_hit_from(attacker: Node, applied_damage: float) -> void:
 ## Suma energía Ki/Chakra respetando el tope máximo y emite señal Observer
 func gain_energy(amount: float) -> void:
 	var max_e: float = data.max_energy if data else 100.0
+	if _is_training_mode():
+		current_energy = max_e
+		emit_signal("energy_changed", current_energy, max_e)
+		return
 	current_energy = minf(max_e, current_energy + amount)
 	emit_signal("energy_changed", current_energy, max_e)
 	print("[%s] ⚡ Ki: +%.1f | Total Ki: %.1f/%s" % [name, amount, current_energy, max_e])
 
 ## Gasta energía. Retorna false si no hay suficiente.
 func spend_energy(amount: float) -> bool:
+	if _is_training_mode():
+		return true
 	if current_energy < amount:
 		return false
 	current_energy -= amount
 	var max_e: float = data.max_energy if data else 100.0
 	emit_signal("energy_changed", current_energy, max_e)
 	return true
+
+func _is_training_mode() -> bool:
+	var gdata := get_node_or_null("/root/GameData")
+	return gdata != null and gdata.current_mode == gdata.GameMode.TRAINING
 
 # ---------------------------------------------------------------------------
 # API de transformación
@@ -327,7 +424,8 @@ func can_ultimate() -> bool:
 	if current_health <= 0.0:
 		return false
 	var max_e: float = data.max_energy if data else 100.0
-	return current_energy >= max_e
+	var cost: float = GameData.ULTIMATE_KI_COST if GameData else 70.0
+	return current_energy >= cost
 
 ## Inicia el Ultimate: gasta todo el Ki, activa invulnerabilidad y emite señal Observer.
 func begin_ultimate() -> bool:
@@ -336,10 +434,11 @@ func begin_ultimate() -> bool:
 		print("[%s] ❌ No puede usar Ultimate (Requiere Ki lleno: %.1f/%.1f)" % [name, current_energy, max_e])
 		return false
 	var max_e: float = data.max_energy if data else 100.0
-	current_energy = 0.0
+	var cost: float = GameData.ULTIMATE_KI_COST if GameData else 70.0
+	current_energy = max_e if _is_training_mode() else maxf(0.0, current_energy - cost)
 	emit_signal("energy_changed", current_energy, max_e)
 	invulnerable = true
-	print("[%s] 💥 begin_ultimate(): Ki consumido por completo (0.0/%.1f). ¡Iniciando Ultimate!" % [name, max_e])
+	print("[%s] 💥 Ultimate: %.1f Ki consumido (%.1f restante)." % [name, cost, current_energy])
 	return true
 
 # ---------------------------------------------------------------------------

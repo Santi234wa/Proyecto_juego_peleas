@@ -15,9 +15,9 @@ damage_basic = 8.0
 damage_special = 20.0
 energy_cost_special = 25.0
 energy_cost_transform = 40.0
-attack_duration = 0.65
-attack_active_start = 0.28
-attack_active_end = 0.48
+attack_duration = 0.40
+attack_active_start = 0.09
+attack_active_end = 0.23
 hurt_duration = 0.4
 energy_on_hit_dealt = 10.0
 energy_on_hit_taken = 5.0
@@ -30,4 +30,5 @@ transform_cooldown = 10.0
 sprite_dir_select = "res://assets/sprites/goku/select_idle"
 alt_tint = Color(0.45, 0.5, 0.75, 1.0)
 dialogue_key = "goku_echo_story"
+
 
