@@ -1,0 +1,19 @@
+[
+  {
+    "test": "test_ko_cinematic.gd",
+    "status": "FAIL",
+    "exit": 4,
+    "errors": [
+      "FAIL KO registra una sola victoria de ronda",
+      "FAIL Ronda intermedia conserva el flujo para continuar",
+      "FAIL Daño repetido en KO no duplica la ronda",
+      "FAIL KO de Madara registra al ganador correcto"
+    ]
+  },
+  {
+    "test": "test_perfect_guard.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  }
+]

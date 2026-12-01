@@ -1,0 +1,287 @@
+[
+  {
+    "test": "test_all_special_projectiles.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.0,
+    "errors": []
+  },
+  {
+    "test": "test_character_attack_animations.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "seconds": 24.1,
+    "errors": [
+      "SCRIPT ERROR: Compile Error: Identifier not found: InputManager",
+      "SCRIPT ERROR: Compile Error: Failed to compile depended scripts.",
+      "ERROR: Failed to load script \"res://tests/test_character_attack_animations.gd\" with error \"Compilation failed\".",
+      "ERROR: Parameter \"p_script->implicit_initializer\" is null.",
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'set_facing' in base 'CharacterBody2D (Goku)'.",
+      "ERROR: Cannot get path of node as it is not in a scene tree.",
+      "ERROR: Node not found: \"Player1\" (relative to \"/root/TestMap\").",
+      "ERROR: Node not found: \"Player2\" (relative to \"/root/TestMap\")."
+    ]
+  },
+  {
+    "test": "test_combat_spawning.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.8,
+    "errors": []
+  },
+  {
+    "test": "test_combo_flow.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.7,
+    "errors": []
+  },
+  {
+    "test": "test_dash.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.1,
+    "errors": []
+  },
+  {
+    "test": "test_dimension_ambience.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.3,
+    "errors": []
+  },
+  {
+    "test": "test_dimension_animated.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.0,
+    "errors": []
+  },
+  {
+    "test": "test_goku_ultimate.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 2.5,
+    "errors": []
+  },
+  {
+    "test": "test_hud_integration.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "seconds": 24.1,
+    "errors": []
+  },
+  {
+    "test": "test_ko_cinematic.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "seconds": 24.1,
+    "errors": [
+      "SCRIPT ERROR: Compile Error: Identifier not found: InputManager",
+      "SCRIPT ERROR: Compile Error: Failed to compile depended scripts.",
+      "ERROR: Failed to load script \"res://tests/test_ko_cinematic.gd\" with error \"Compilation failed\".",
+      "ERROR: Parameter \"p_script->implicit_initializer\" is null.",
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'set_facing' in base 'CharacterBody2D (Goku)'.",
+      "ERROR: Cannot get path of node as it is not in a scene tree.",
+      "ERROR: Node not found: \"Player2\" (relative to \"/root/TestMap\").",
+      "ERROR: Node not found: \"Player1\" (relative to \"/root/TestMap\")."
+    ]
+  },
+  {
+    "test": "test_madara.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 2.6,
+    "errors": []
+  },
+  {
+    "test": "test_madara_ultimate.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 5.0,
+    "errors": []
+  },
+  {
+    "test": "test_main_menu_backgrounds.gd",
+    "status": "FAIL",
+    "exit": 0,
+    "seconds": 8.9,
+    "errors": [
+      "ERROR: Parameter \"t\" is null."
+    ]
+  },
+  {
+    "test": "test_manga_hud.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "seconds": 24.1,
+    "errors": [
+      "SCRIPT ERROR: Assertion failed."
+    ]
+  },
+  {
+    "test": "test_naruto_player_assignment.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 2.0,
+    "errors": []
+  },
+  {
+    "test": "test_naruto_ultimate.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.2,
+    "errors": []
+  },
+  {
+    "test": "test_p2_all_fighters.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "seconds": 24.1,
+    "errors": [
+      "SCRIPT ERROR: Compile Error: Identifier not found: InputManager",
+      "SCRIPT ERROR: Compile Error: Failed to compile depended scripts.",
+      "ERROR: Failed to load script \"res://tests/test_p2_all_fighters.gd\" with error \"Compilation failed\".",
+      "ERROR: Parameter \"p_script->implicit_initializer\" is null.",
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'set_facing' in base 'CharacterBody2D (Goku)'.",
+      "ERROR: Cannot get path of node as it is not in a scene tree.",
+      "SCRIPT ERROR: Invalid operands 'Nil' and 'float' in operator '/'.",
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'can_ultimate' in base 'CharacterBody2D (Goku)'."
+    ]
+  },
+  {
+    "test": "test_pause_menu.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 12.0,
+    "errors": []
+  },
+  {
+    "test": "test_perfect_guard.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "seconds": 24.1,
+    "errors": []
+  },
+  {
+    "test": "test_player2_madara_controls.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "seconds": 24.1,
+    "errors": [
+      "SCRIPT ERROR: Compile Error: Identifier not found: InputManager",
+      "SCRIPT ERROR: Compile Error: Failed to compile depended scripts.",
+      "ERROR: Failed to load script \"res://tests/test_player2_madara_controls.gd\" with error \"Compilation failed\".",
+      "ERROR: Parameter \"p_script->implicit_initializer\" is null.",
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'set_facing' in base 'CharacterBody2D (Goku)'.",
+      "ERROR: Cannot get path of node as it is not in a scene tree.",
+      "ERROR: Node not found: \"Player2\" (relative to \"/root/TestMap\").",
+      "ERROR: Node not found: \"Player1\" (relative to \"/root/TestMap\")."
+    ]
+  },
+  {
+    "test": "test_power_scale.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.1,
+    "errors": []
+  },
+  {
+    "test": "test_shop_and_collision.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 6.0,
+    "errors": []
+  },
+  {
+    "test": "test_stage1_ecos.gd",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 2.6,
+    "errors": [
+      "ERROR:   ❌ Faltan claves en el guardado real del usuario.",
+      "ERROR: ⚠️ ALGUNAS PRUEBAS FALLARON."
+    ]
+  },
+  {
+    "test": "test_integration_integrity.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 7.3,
+    "errors": []
+  },
+  {
+    "test": "test_stage2a_ecos.gd",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 2.6,
+    "errors": [
+      "ERROR:   ❌ Falló la verificación de preservación de modos o guardado real.",
+      "ERROR: ⚠️ ALGUNAS PRUEBAS FALLARON."
+    ]
+  },
+  {
+    "test": "test_stage3_vegetto_maps.gd",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 3.0,
+    "errors": [
+      "ERROR:   ❌ [FAIL] Paso 4 (combo rush) alcanzado.",
+      "ERROR:   ❌ [FAIL] Bucle del combo reinicia al paso 1 correctamente.",
+      "ERROR: Se detectaron fallos en la etapa 3."
+    ]
+  },
+  {
+    "test": "test_story_presentation.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.6,
+    "errors": []
+  },
+  {
+    "test": "test_torneo_ambient.gd",
+    "status": "FAIL",
+    "exit": 0,
+    "seconds": 4.2,
+    "errors": [
+      "ERROR: Parameter \"t\" is null."
+    ]
+  },
+  {
+    "test": "test_training_lab.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "seconds": 24.1,
+    "errors": []
+  },
+  {
+    "test": "test_training_mode.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.4,
+    "errors": []
+  },
+  {
+    "test": "test_valle_ambient.gd",
+    "status": "FAIL",
+    "exit": 0,
+    "seconds": 4.6,
+    "errors": [
+      "ERROR: Parameter \"t\" is null."
+    ]
+  },
+  {
+    "test": "test_valley_ambience.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 2.3,
+    "errors": []
+  },
+  {
+    "test": "test_vegetto_ultimate.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.0,
+    "errors": []
+  }
+]

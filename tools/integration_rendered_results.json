@@ -1,0 +1,40 @@
+[
+  {
+    "test": "test_hud_integration.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_manga_hud.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "errors": [
+      "SCRIPT ERROR: Assertion failed."
+    ]
+  },
+  {
+    "test": "test_main_menu_backgrounds.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_torneo_ambient.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_valle_ambient.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_dimension_animated.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  }
+]

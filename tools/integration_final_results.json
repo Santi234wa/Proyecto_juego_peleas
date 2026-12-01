@@ -1,0 +1,239 @@
+[
+  {
+    "test": "test_all_special_projectiles.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.0,
+    "errors": []
+  },
+  {
+    "test": "test_character_attack_animations.gd",
+    "status": "FAIL",
+    "exit": 14,
+    "errors": [
+      "ERROR: FAIL idle conserva los 12 fotogramas",
+      "ERROR: FAIL AnimatedSprite2D tiene hurt",
+      "ERROR: FAIL ssj_idle conserva los 12 fotogramas",
+      "ERROR: FAIL AnimatedSprite2D tiene ssj_hurt",
+      "ERROR: FAIL AnimatedSprite2D tiene punch_1",
+      "ERROR: FAIL punch_2 conserva los 4 fotogramas"
+    ]
+  },
+  {
+    "test": "test_combat_spawning.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.8,
+    "errors": []
+  },
+  {
+    "test": "test_combo_flow.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.7,
+    "errors": []
+  },
+  {
+    "test": "test_dash.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.1,
+    "errors": []
+  },
+  {
+    "test": "test_dimension_ambience.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.3,
+    "errors": []
+  },
+  {
+    "test": "test_dimension_animated.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_goku_ultimate.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 2.5,
+    "errors": []
+  },
+  {
+    "test": "test_hud_integration.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_ko_cinematic.gd",
+    "status": "FAIL",
+    "exit": 4,
+    "errors": [
+      "FAIL KO registra una sola victoria de ronda",
+      "FAIL Ronda intermedia conserva el flujo para continuar",
+      "FAIL Daño repetido en KO no duplica la ronda",
+      "FAIL KO de Madara registra al ganador correcto"
+    ]
+  },
+  {
+    "test": "test_madara.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 2.6,
+    "errors": []
+  },
+  {
+    "test": "test_madara_ultimate.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 5.0,
+    "errors": []
+  },
+  {
+    "test": "test_main_menu_backgrounds.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_manga_hud.gd",
+    "status": "TIMEOUT",
+    "exit": null,
+    "errors": [
+      "SCRIPT ERROR: Assertion failed."
+    ]
+  },
+  {
+    "test": "test_naruto_player_assignment.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 2.0,
+    "errors": []
+  },
+  {
+    "test": "test_naruto_ultimate.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.2,
+    "errors": []
+  },
+  {
+    "test": "test_p2_all_fighters.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_pause_menu.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 12.0,
+    "errors": []
+  },
+  {
+    "test": "test_perfect_guard.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_player2_madara_controls.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_power_scale.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.1,
+    "errors": []
+  },
+  {
+    "test": "test_shop_and_collision.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 6.0,
+    "errors": []
+  },
+  {
+    "test": "test_stage1_ecos.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": [],
+    "mode": "copia aislada del guardado"
+  },
+  {
+    "test": "test_integration_integrity.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 7.3,
+    "errors": []
+  },
+  {
+    "test": "test_stage2a_ecos.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": [],
+    "mode": "copia aislada del guardado"
+  },
+  {
+    "test": "test_stage3_vegetto_maps.gd",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 3.0,
+    "errors": [
+      "ERROR:   ❌ [FAIL] Paso 4 (combo rush) alcanzado.",
+      "ERROR:   ❌ [FAIL] Bucle del combo reinicia al paso 1 correctamente.",
+      "ERROR: Se detectaron fallos en la etapa 3."
+    ]
+  },
+  {
+    "test": "test_story_presentation.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.6,
+    "errors": []
+  },
+  {
+    "test": "test_torneo_ambient.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_training_lab.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_training_mode.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.4,
+    "errors": []
+  },
+  {
+    "test": "test_valle_ambient.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_valley_ambience.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 2.3,
+    "errors": []
+  },
+  {
+    "test": "test_vegetto_ultimate.gd",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.0,
+    "errors": []
+  }
+]

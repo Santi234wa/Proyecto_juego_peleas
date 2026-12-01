@@ -1,0 +1,33 @@
+[
+  {
+    "test": "test_character_attack_animations.gd",
+    "status": "FAIL",
+    "exit": 14,
+    "errors": [
+      "ERROR: FAIL idle conserva los 12 fotogramas",
+      "ERROR: FAIL AnimatedSprite2D tiene hurt",
+      "ERROR: FAIL ssj_idle conserva los 12 fotogramas",
+      "ERROR: FAIL AnimatedSprite2D tiene ssj_hurt",
+      "ERROR: FAIL AnimatedSprite2D tiene punch_1",
+      "ERROR: FAIL punch_2 conserva los 4 fotogramas"
+    ]
+  },
+  {
+    "test": "test_ko_cinematic.gd",
+    "status": "FAIL",
+    "exit": 4,
+    "errors": []
+  },
+  {
+    "test": "test_p2_all_fighters.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  },
+  {
+    "test": "test_player2_madara_controls.gd",
+    "status": "PASS",
+    "exit": 0,
+    "errors": []
+  }
+]
