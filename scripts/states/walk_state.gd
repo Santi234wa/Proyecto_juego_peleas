@@ -7,7 +7,9 @@ extends CharacterState
 const GRAVITY: float = 980.0
 
 func enter() -> void:
-	character.play_animation("walk")
+	var run_animation := "ssj_run" if character.is_transformed else "run"
+	var sprite: AnimatedSprite2D = character.get_node_or_null("AnimatedSprite2D")
+	character.play_animation(run_animation if sprite and sprite.sprite_frames.has_animation(run_animation) else "walk")
 
 func physics_update(delta: float) -> void:
 	# Gravedad

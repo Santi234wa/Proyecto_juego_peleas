@@ -31,6 +31,11 @@ func _run() -> void:
 				attack.set(buffer, true)
 				attack.physics_update(float(attack.get(active_end)) + 0.045)
 				check(attack.combo_step == first + step + 1, id + " chains before full recovery")
+				if id in ["goku","goku_echo"]:
+					var sprite=fighter.get_node("AnimatedSprite2D")
+					var expected=("ssj_" if transformed else "")+("punch_2" if step==0 else "kick")
+					check(str(sprite.animation)==expected,"Goku plays supplied second punch and kick")
+					check("imported_animations" in sprite.sprite_frames.get_frame_texture(expected,0).resource_path,"Combo uses new GIF frames")
 			attack.set(buffer, true)
 			attack.physics_update(float(attack.get(active_end)) + 0.045)
 			check(machine.current_state == attack, id + " kick keeps recovery")

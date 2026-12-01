@@ -48,6 +48,7 @@ func save_game() -> void:
 	if err != OK:
 		push_error("SaveManager: Error al guardar (%d)." % err)
 	else:
+		GameData.session_coins = 0
 		print("SaveManager: Progreso guardado en %s." % save_path)
 
 # ---------------------------------------------------------------------------
@@ -160,6 +161,7 @@ func get_total_coins() -> int:
 
 ## Gasta monedas. Retorna false si no hay suficiente saldo.
 func spend_coins(amount: int) -> bool:
+	if amount <= 0: return false
 	var current := get_total_coins()
 	if current < amount:
 		return false
@@ -167,8 +169,38 @@ func spend_coins(amount: int) -> bool:
 	var cfg := ConfigFile.new()
 	cfg.load(save_path)
 	cfg.set_value("economy", "total_coins", current - amount)
-	cfg.save(save_path)
-	return true
+	return cfg.save(save_path) == OK
+
+const SHOP_PRICE := 600
+const SHOP_IDS := ["goku_ui", "vegetto_blue"]
+
+func grant_reward(key: String, amount: int) -> bool:
+	if amount<=0: return false
+	var cfg:=ConfigFile.new()
+	var err:=cfg.load(save_path)
+	if err!=OK and err!=ERR_FILE_NOT_FOUND: return false
+	if not key.is_empty() and cfg.get_value("rewards",key,false): return false
+	if not key.is_empty(): cfg.set_value("rewards",key,true)
+	cfg.set_value("economy","total_coins",int(cfg.get_value("economy","total_coins",0))+amount)
+	return cfg.save(save_path)==OK
+
+func owns_shop_character(id: String) -> bool:
+	var cfg:=ConfigFile.new()
+	cfg.load(save_path)
+	return id in cfg.get_value("shop","owned",[])
+
+func purchase_character(id: String) -> bool:
+	if id not in SHOP_IDS: return false
+	var cfg:=ConfigFile.new()
+	var err:=cfg.load(save_path)
+	if err!=OK and err!=ERR_FILE_NOT_FOUND: return false
+	var owned: Array=cfg.get_value("shop","owned",[])
+	var balance:=int(cfg.get_value("economy","total_coins",0))
+	if id in owned or balance<SHOP_PRICE: return false
+	owned.append(id)
+	cfg.set_value("shop","owned",owned)
+	cfg.set_value("economy","total_coins",balance-SHOP_PRICE)
+	return cfg.save(save_path)==OK
 
 ## Elimina el archivo de guardado activo (útil para tests y 'nueva partida').
 func delete_save() -> void:

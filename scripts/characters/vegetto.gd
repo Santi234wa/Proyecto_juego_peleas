@@ -10,6 +10,10 @@ const VegettoKiStateRef = preload("res://scripts/states/vegetto_ki_state.gd")
 
 func _ready() -> void:
 	super._ready()
+	var importer := preload("res://scripts/characters/attack_animation_import.gd").new()
+	importer.character_id = "vegetto"
+	importer.name = "ImportedAnimationLoader"
+	add_child(importer)
 
 func _setup_state_machine() -> void:
 	if not state_machine:

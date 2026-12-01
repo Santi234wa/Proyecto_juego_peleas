@@ -28,10 +28,15 @@ func run() -> void:
 			var defender=stage.player1 if side==1 else stage.player2
 			var attacker=stage.player2 if side==1 else stage.player1
 			defender.set_physics_process(false)
+			defender.state_machine.transition_to("Walk")
 			var block_action: String=input.ACTIONS[side]["block"]
 			Input.action_press(block_action)
 			defender.state_machine.transition_to("Blocking")
 			check(defender.perfect_guard_remaining>0,"Human mapped block press arms window")
+			var guard_sprite=defender.get_node("AnimatedSprite2D")
+			check(not guard_sprite.is_playing(),"Guard freezes pose after moving")
+			check("walk" not in str(guard_sprite.animation) and "run" not in str(guard_sprite.animation),"Guard leaves locomotion animation")
+			check(is_instance_valid(defender.state_machine.current_state.shield),"All fighters display shield")
 			defender.state_machine.transition_to("Idle")
 			defender.perfect_guard_cooldown=0
 			await physics_frame

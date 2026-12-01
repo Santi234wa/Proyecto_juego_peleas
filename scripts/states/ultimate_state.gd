@@ -33,6 +33,7 @@ var _dir: float = 1.0
 var _rival: Node2D = null
 var _beam: Node2D = null
 var _orb: Node2D = null
+var _cutin_serial: int = 0
 
 func enter() -> void:
 	_active = true
@@ -93,16 +94,19 @@ func _ensure_resources() -> void:
 
 		portrait = _load_texture(p_path)
 
-	# 2. Asignar fuente estilizada del menú si no se asignó manualmente
+	# 2. Asignar fuente estilizada del menú (o fallback en negrita itálica manga)
 	if not font:
+		var base_f: Font = ThemeDB.fallback_font
 		var font_file := "res://assets/fonts/PixelifySans-Regular.ttf"
 		if ResourceLoader.exists(font_file):
 			var f = load(font_file)
 			if f is Font:
-				var fv := FontVariation.new()
-				fv.base_font = f
-				fv.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(0.2, 1.0), Vector2.ZERO)
-				font = fv
+				base_f = f
+		var fv := FontVariation.new()
+		fv.base_font = base_f
+		fv.variation_embolden = 0.70
+		fv.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(-0.22, 1.0), Vector2.ZERO)
+		font = fv
 
 func _ensure_ssj_animations() -> void:
 	if not _sprite or not _sprite.sprite_frames:
@@ -509,4 +513,368 @@ func _burst_at(pos: Vector2) -> void:
 	get_tree().current_scene.add_child(p)
 	_temp.append(p)
 	p.emitting = true
+
+# ---------------------------------------------------------------------------
+# Cut-In Manga, Super Freeze y VFX Épicos Compartidos
+# ---------------------------------------------------------------------------
+
+## Dispara un Cut-In estilo manga con la tira horizontal del personaje, bandas de cine,
+## líneas de velocidad, banner con el nombre de la técnica, zoom de cámara y Super Freeze.
+func _play_manga_cutin(cutin_path: String, title_text: String, accent_color: Color, freeze_duration: float = 0.50, cam_zoom_target: float = 1.22) -> void:
+	var tree := get_tree()
+	if not tree or not _active:
+		return
+	var scene_root: Node = tree.current_scene if tree.current_scene else tree.root
+	if not scene_root:
+		return
+
+	_cutin_serial += 1
+	var token := _cutin_serial
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		vp = Vector2(1152.0, 648.0)
+
+	_play_ultimate_sfx("UltimateCutin")
+	_play_ultimate_sfx("UltimateVoice")
+
+	# Capa de Cut-In independiente encima del mundo
+	var layer := CanvasLayer.new()
+	layer.layer = 98
+	scene_root.add_child(layer)
+	_temp.append(layer)
+
+	# Bandas cinematográficas arriba y abajo
+	var letterbox_h := 46.0
+	var top_bar := ColorRect.new()
+	top_bar.color = Color("080510")
+	top_bar.size = Vector2(vp.x, letterbox_h)
+	top_bar.position = Vector2(0.0, -letterbox_h)
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(top_bar)
+
+	var bot_bar := ColorRect.new()
+	bot_bar.color = Color("080510")
+	bot_bar.size = Vector2(vp.x, letterbox_h)
+	bot_bar.position = Vector2(0.0, vp.y)
+	bot_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(bot_bar)
+
+	# Fondo oscuro dramático
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.015, 0.06, 0.0)
+	shade.size = vp
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(shade)
+
+	# Líneas de velocidad horizontales/diagonales
+	var lines_group := Control.new()
+	lines_group.size = vp
+	lines_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(lines_group)
+	for i in range(22):
+		var line := Line2D.new()
+		var ly := randf_range(letterbox_h + 12.0, vp.y - letterbox_h - 12.0)
+		var lx := randf_range(0.0, vp.x * 0.4)
+		var lw := randf_range(160.0, 420.0)
+		line.points = PackedVector2Array([Vector2(lx, ly), Vector2(lx + lw, ly - 10.0 * _dir)])
+		line.width = randf_range(1.5, 4.0)
+		line.default_color = Color.WHITE if i % 3 == 0 else accent_color
+		line.modulate.a = 0.72
+		lines_group.add_child(line)
+		var ltw := _tween()
+		ltw.set_ignore_time_scale(true)
+		ltw.tween_property(line, "position:x", _dir * randf_range(260.0, 520.0), freeze_duration)
+		ltw.parallel().tween_property(line, "modulate:a", 0.0, freeze_duration)
+
+	# Contenedor inclinado de la tira Cut-In (1024x341 -> proporción 3:1)
+	var strip_h := clampf(vp.y * 0.31, 150.0, 220.0)
+	var strip_y := vp.y * 0.34
+	var strip_holder := Control.new()
+	strip_holder.position = Vector2(-vp.x if _dir > 0.0 else vp.x, strip_y)
+	strip_holder.size = Vector2(vp.x, strip_h)
+	strip_holder.clip_contents = true
+	strip_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(strip_holder)
+
+	var strip_bg := ColorRect.new()
+	strip_bg.color = Color("090512")
+	strip_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	strip_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip_holder.add_child(strip_bg)
+
+	var tex := _load_texture(cutin_path)
+	if tex:
+		var art_rect := TextureRect.new()
+		art_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		art_rect.texture = tex
+		art_rect.position = Vector2(-24.0, -8.0)
+		art_rect.size = Vector2(vp.x + 48.0, strip_h + 16.0)
+		art_rect.pivot_offset = art_rect.size * 0.5
+		art_rect.flip_h = (_dir < 0.0)
+		art_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		strip_holder.add_child(art_rect)
+		var z_art := _tween()
+		z_art.set_ignore_time_scale(true)
+		z_art.tween_property(art_rect, "scale", Vector2(1.06, 1.06), freeze_duration)
+
+	# Bordes brillantes arriba y abajo de la tira
+	for b_y in [0.0, strip_h - 4.0]:
+		var border := ColorRect.new()
+		border.color = Color("ffd23f") if b_y == 0.0 else accent_color
+		border.position = Vector2(0.0, b_y)
+		border.size = Vector2(vp.x, 4.0)
+		border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		strip_holder.add_child(border)
+
+	# Banner inclinado con el nombre de la técnica
+	_ensure_resources()
+	var bw := minf(vp.x * 0.62, 620.0)
+	var bh := 46.0
+	var slant := 18.0
+	var banner := Node2D.new()
+	var pts := PackedVector2Array([Vector2(slant, 0.0), Vector2(bw, 0.0), Vector2(bw - slant, bh), Vector2(0.0, bh)])
+	var b_shadow := Polygon2D.new()
+	b_shadow.polygon = pts
+	b_shadow.color = Color("06030b")
+	b_shadow.position = Vector2(4.0, 5.0)
+	var b_bg := Polygon2D.new()
+	b_bg.polygon = pts
+	b_bg.color = Color("ffd23f")
+	var b_accent := Polygon2D.new()
+	b_accent.polygon = PackedVector2Array([Vector2(slant * 0.5, bh * 0.55), Vector2(bw - slant * 0.5, bh * 0.55), Vector2(bw - slant, bh), Vector2(0.0, bh)])
+	b_accent.color = accent_color
+	var b_ol := Line2D.new()
+	b_ol.points = pts
+	b_ol.closed = true
+	b_ol.width = 3.0
+	b_ol.default_color = Color("120b1c")
+	var b_lbl := Label.new()
+	b_lbl.text = title_text.to_upper()
+	b_lbl.size = Vector2(bw, bh)
+	b_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	b_lbl.add_theme_color_override("font_color", Color("120b1c"))
+	b_lbl.add_theme_color_override("font_outline_color", Color.WHITE)
+	b_lbl.add_theme_constant_override("outline_size", 2)
+	b_lbl.add_theme_font_size_override("font_size", 22)
+	if font:
+		b_lbl.add_theme_font_override("font", font)
+	banner.add_child(b_shadow)
+	banner.add_child(b_bg)
+	banner.add_child(b_accent)
+	banner.add_child(b_ol)
+	banner.add_child(b_lbl)
+	layer.add_child(banner)
+
+	var banner_final_x := (vp.x - bw) * 0.5
+	var banner_y := strip_y + strip_h - 10.0
+	banner.position = Vector2(vp.x if _dir > 0.0 else -bw, banner_y)
+
+	# Animación de entrada rápida (ignora Engine.time_scale para animar fluido durante el Super Freeze)
+	var in_tw := _tween().set_parallel(true).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	in_tw.set_ignore_time_scale(true)
+	in_tw.tween_property(top_bar, "position:y", 0.0, 0.12)
+	in_tw.tween_property(bot_bar, "position:y", vp.y - letterbox_h, 0.12)
+	in_tw.tween_property(shade, "color:a", 0.72, 0.12)
+	in_tw.tween_property(strip_holder, "position:x", 0.0, 0.12)
+	in_tw.tween_property(banner, "position:x", banner_final_x, 0.14).set_trans(Tween.TRANS_BACK)
+
+	if _cam and is_instance_valid(_cam):
+		var ztw := _tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		ztw.set_ignore_time_scale(true)
+		ztw.tween_property(_cam, "zoom", _cam_zoom0 * cam_zoom_target, 0.14)
+
+	# Super Freeze en tiempo real (no afecta unit tests headless de physics_update)
+	if DisplayServer.get_name() != "headless" and freeze_duration > 0.0:
+		Engine.time_scale = 0.05
+		await tree.create_timer(freeze_duration, false, false, true).timeout
+		if token != _cutin_serial:
+			return
+		Engine.time_scale = 1.0
+
+	if not _active or not is_instance_valid(self) or not is_instance_valid(layer):
+		return
+
+	# Salida instantánea de tira y banner para despejar completamente la acción
+	var out_tw := _tween().set_parallel(true).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	out_tw.set_ignore_time_scale(true)
+	out_tw.tween_property(strip_holder, "position:x", vp.x if _dir > 0.0 else -vp.x, 0.10)
+	out_tw.tween_property(banner, "position:x", -bw if _dir > 0.0 else vp.x, 0.10)
+	out_tw.tween_property(shade, "color:a", 0.30, 0.12)
+	out_tw.tween_property(top_bar, "position:y", -letterbox_h, 0.20).set_delay(0.32)
+	out_tw.tween_property(bot_bar, "position:y", vp.y, 0.20).set_delay(0.32)
+	out_tw.tween_property(shade, "color:a", 0.0, 0.20).set_delay(0.32)
+	if _cam and is_instance_valid(_cam):
+		out_tw.tween_property(_cam, "zoom", _cam_zoom0, 0.24).set_delay(0.14)
+	out_tw.chain().tween_callback(func():
+		if is_instance_valid(layer):
+			layer.queue_free()
+	)
+
+## Flash manga de impacto en blanco y negro (2-3 frames tipo Dragon Ball FighterZ).
+func _manga_impact_frame(duration: float = 0.10, tint: Color = Color.WHITE) -> void:
+	var tree := get_tree()
+	if not tree:
+		return
+	var scene_root: Node = tree.current_scene if tree.current_scene else tree.root
+	if not scene_root:
+		return
+
+	var layer := CanvasLayer.new()
+	layer.layer = 102
+	scene_root.add_child(layer)
+	_temp.append(layer)
+
+	var rect := ColorRect.new()
+	rect.color = Color(1.0, 1.0, 1.0, 0.92)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(rect)
+
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x <= 0.0:
+		vp = Vector2(1152.0, 648.0)
+	var c := vp * 0.5
+	for i in range(12):
+		var a := TAU * float(i) / 12.0
+		var spike := Line2D.new()
+		spike.points = PackedVector2Array([c + Vector2.from_angle(a) * 110.0, c + Vector2.from_angle(a) * vp.length() * 0.65])
+		spike.width = randf_range(3.0, 7.0)
+		spike.default_color = Color("0a0612")
+		layer.add_child(spike)
+
+	var tw := _tween()
+	tw.tween_property(rect, "color", Color(0.04, 0.02, 0.08, 0.82), duration * 0.30)
+	tw.tween_property(rect, "color", Color(tint.r, tint.g, tint.b, 0.55), duration * 0.30)
+	tw.tween_property(rect, "color:a", 0.0, duration * 0.40)
+	tw.tween_callback(func():
+		if is_instance_valid(layer):
+			layer.queue_free()
+	)
+
+## Arco luminoso de corte (Susanoo y Espada Espiritual).
+func _spawn_slash_arc(pos: Vector2, dir: float, radius: float, start_angle: float, end_angle: float, color: Color, core_color: Color, duration: float = 0.24) -> void:
+	var tree := get_tree()
+	if not tree:
+		return
+	var parent: Node = character.get_parent() if character and character.get_parent() else tree.current_scene
+	if not parent:
+		return
+
+	var arc := Node2D.new()
+	arc.global_position = pos
+	arc.scale = Vector2(dir, 1.0)
+	arc.z_as_relative = false
+	arc.z_index = 104
+	parent.add_child(arc)
+	_temp.append(arc)
+
+	var outer_pts := PackedVector2Array()
+	var inner_pts := PackedVector2Array()
+	var steps := 14
+	for i in range(steps + 1):
+		var t := float(i) / float(steps)
+		var a := lerpf(start_angle, end_angle, t)
+		var thickness := sin(t * PI) * (radius * 0.28)
+		outer_pts.append(Vector2.from_angle(a) * radius)
+		inner_pts.append(Vector2.from_angle(a) * (radius - thickness))
+	inner_pts.reverse()
+	var full_pts := PackedVector2Array()
+	full_pts.append_array(outer_pts)
+	full_pts.append_array(inner_pts)
+
+	var poly := Polygon2D.new()
+	poly.polygon = full_pts
+	poly.color = color
+	arc.add_child(poly)
+
+	var core_line := Line2D.new()
+	core_line.points = outer_pts
+	core_line.width = 5.0
+	core_line.default_color = core_color
+	arc.add_child(core_line)
+
+	var tw := _tween().set_parallel(true)
+	tw.tween_property(arc, "scale", Vector2(dir * 1.15, 1.15), duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(arc, "modulate:a", 0.0, duration)
+	tw.chain().tween_callback(func():
+		if is_instance_valid(arc):
+			arc.queue_free()
+	)
+
+## Rayos eléctricos alrededor de energía/armas.
+func _spawn_electric_arcs(pos: Vector2, radius: float, color: Color, count: int = 4) -> void:
+	var parent: Node = character.get_parent() if character and character.get_parent() else get_tree().current_scene
+	if not parent:
+		return
+	for i in range(count):
+		var bolt := Line2D.new()
+		bolt.width = randf_range(2.0, 3.5)
+		bolt.default_color = color
+		bolt.z_as_relative = false
+		bolt.z_index = 105
+		var a := randf() * TAU
+		var p0 := pos + Vector2.from_angle(a) * randf_range(radius * 0.2, radius * 0.45)
+		var p1 := pos + Vector2.from_angle(a + randf_range(-0.6, 0.6)) * radius
+		var pts := PackedVector2Array([p0])
+		for s in range(1, 4):
+			pts.append(p0.lerp(p1, float(s) / 4.0) + Vector2(randf_range(-10.0, 10.0), randf_range(-10.0, 10.0)))
+		pts.append(p1)
+		bolt.points = pts
+		parent.add_child(bolt)
+		_temp.append(bolt)
+		var tw := _tween()
+		tw.tween_property(bolt, "modulate:a", 0.0, 0.14)
+		tw.tween_callback(func():
+			if is_instance_valid(bolt):
+				bolt.queue_free()
+		)
+
+## Escombros pixel art saltando tras impactos fuertes en el suelo.
+func _spawn_ground_debris(pos: Vector2, dir: float, color: Color, count: int = 10) -> void:
+	var parent: Node = character.get_parent() if character and character.get_parent() else get_tree().current_scene
+	if not parent:
+		return
+	for i in range(count):
+		var rock := Polygon2D.new()
+		var sz := randf_range(4.0, 10.0)
+		rock.polygon = PackedVector2Array([Vector2(-sz, -sz * 0.6), Vector2(sz * 0.7, -sz), Vector2(sz, sz * 0.5), Vector2(-sz * 0.5, sz * 0.8)])
+		rock.color = color if i % 2 == 0 else Color("5c4878")
+		rock.global_position = pos + Vector2(randf_range(-30.0, 60.0) * dir, randf_range(-6.0, 6.0))
+		rock.z_as_relative = false
+		rock.z_index = 102
+		parent.add_child(rock)
+		_temp.append(rock)
+		var dest := rock.global_position + Vector2(randf_range(20.0, 130.0) * dir, randf_range(-110.0, -35.0))
+		var tw := _tween().set_parallel(true)
+		tw.tween_property(rock, "global_position", dest, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(rock, "rotation", randf_range(-5.0, 5.0), 0.42)
+		tw.tween_property(rock, "modulate:a", 0.0, 0.42)
+		tw.chain().tween_callback(func():
+			if is_instance_valid(rock):
+				rock.queue_free()
+		)
+
+## Slow-motion breve si la Ultimate remata al rival.
+func _dramatic_ko_check(target: Node2D) -> void:
+	if not is_instance_valid(target):
+		return
+	if "current_health" in target and target.current_health <= 0.0:
+		_ring_world(target.global_position, 10.0, 0.55)
+		_burst_at(target.global_position)
+		if DisplayServer.get_name() != "headless" and get_tree():
+			Engine.time_scale = 0.25
+			await get_tree().create_timer(0.32, false, false, true).timeout
+			Engine.time_scale = 1.0
+
+## Hook seguro para reproducir SFX cuando los archivos de audio sean agregados.
+func _play_ultimate_sfx(node_name: String) -> void:
+	if not is_instance_valid(character):
+		return
+	var sfx := character.get_node_or_null("SFX/" + node_name) as AudioStreamPlayer2D
+	if sfx and sfx.stream:
+		sfx.play()
+
 

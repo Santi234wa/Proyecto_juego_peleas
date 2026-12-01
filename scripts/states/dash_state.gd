@@ -16,7 +16,8 @@ func enter() -> void:
 	var rival = character.get_opponent()
 	if is_instance_valid(rival):
 		character.set_facing(rival.global_position.x >= character.global_position.x)
-	character.play_animation("walk")
+	var run_animation := "ssj_run" if character.is_transformed else "run"
+	character.play_animation(run_animation if character._animated_sprite and character._animated_sprite.sprite_frames.has_animation(run_animation) else "walk")
 	_sprite = character.get_node_or_null("AnimatedSprite2D")
 	if _sprite:
 		_previous_speed = _sprite.speed_scale

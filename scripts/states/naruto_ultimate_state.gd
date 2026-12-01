@@ -8,6 +8,7 @@ var art: Sprite2D
 var sheet_poses: Array[AtlasTexture] = []
 var sheet_anchors: Array[Vector2] = []
 var landed := false
+var _charge_fx := 0.0
 
 func enter() -> void:
 	super.enter()
@@ -64,6 +65,10 @@ func physics_update(delta: float) -> void:
 				_create_rasengan()
 				_next(Phase.CHARGE)
 		Phase.CHARGE:
+			_charge_fx += delta
+			if _charge_fx >= 0.09:
+				_charge_fx = 0.0
+				_spawn_electric_arcs(character.global_position + Vector2(_dir * 20.0, -8.0), 34.0, beam_color, 2)
 			if is_instance_valid(rasengan):
 				rasengan.visible = false
 				rasengan.scale = Vector2.ONE * lerpf(0.35, 1.0, minf(elapsed / 0.32, 1))
@@ -85,10 +90,14 @@ func physics_update(delta: float) -> void:
 				_release()
 				_damage_without_energy(20)
 				_rival.apply_knockback(Vector2(_dir * 440, -170))
-				_ring_world(impact, 7.0, 0.35)
+				_ring_world(impact, 7.5, 0.38)
+				_ring_world(impact, 10.5, 0.55)
 				_burst_at(impact)
-				_flash(0.12)
-				_shake_camera(6, 0.25)
+				_spawn_electric_arcs(impact, 58.0, beam_core_color, 6)
+				_spawn_ground_debris(impact + Vector2(0, 32), _dir, Color("76d5ff"), 8)
+				_manga_impact_frame(0.12, beam_color)
+				_shake_camera(8.5, 0.30)
+				_dramatic_ko_check(_rival)
 				if is_instance_valid(rasengan):
 					# The base-form impact frame already contains the chakra explosion.
 					rasengan.visible = false
@@ -99,6 +108,10 @@ func physics_update(delta: float) -> void:
 		Phase.RECOVERY:
 			if elapsed >= 0.38:
 				state_machine.transition_to("Idle")
+
+func _on_confirmed_cutin() -> void:
+	var accent := Color("ffd23f") if started_transformed else Color("ff9d2e")
+	_play_manga_cutin("res://assets/ui/ultimates/cutin_naruto.jpg", "RÁFAGA DE CLONES: RASENGAN", accent, 0.50, 1.24)
 
 func _confirm() -> void:
 	super._confirm()
@@ -155,8 +168,9 @@ func _damage_without_energy(amount: float) -> void:
 func _cinematic_hit(amount: float) -> bool:
 	_rival.invulnerable = rival_invulnerable
 	_damage_without_energy(amount)
-	_ring_world(_rival.global_position, 2.0, 0.16)
-	_shake_camera(2, 0.10)
+	_ring_world(_rival.global_position, 2.8, 0.18)
+	_spawn_electric_arcs(_rival.global_position, 32.0, Color("ffae42"), 3)
+	_shake_camera(3.5, 0.12)
 	if _rival.current_health <= 0:
 		_release()
 		_dismiss_clones()

@@ -6,14 +6,24 @@ class_name BlockState
 extends CharacterState
 
 const GRAVITY: float = 980.0
+var shield: Node2D
+var guard_sprite: AnimatedSprite2D
 
 func enter() -> void:
 	character.is_blocked = true
 	character.begin_guard()
 	character.velocity.x = 0.0
+	guard_sprite = character.get_node_or_null("AnimatedSprite2D")
+	# Always leave locomotion, even when this fighter has no dedicated block pose.
+	character.play_animation("idle")
 	character.play_animation("block")
-	# Tinte azulado de guardia como feedback visual si no hay sprite específico
-	character.modulate = Color(0.6, 0.85, 1.0)
+	if guard_sprite:
+		guard_sprite.speed_scale = 1.0
+		guard_sprite.set_frame_and_progress(0,0)
+		guard_sprite.pause()
+	shield = preload("res://scripts/effects/guard_shield.gd").new()
+	shield.fighter = character
+	character.add_child(shield)
 
 func physics_update(delta: float) -> void:
 	# Gravedad si cae en el aire
@@ -39,5 +49,8 @@ func exit() -> void:
 	character.is_blocked = false
 	character.perfect_guard_remaining=0
 	character.guard_counter_remaining=0
-	character.modulate = Color(1.0, 1.0, 1.0)
+	if is_instance_valid(shield):
+		shield.hide()
+		shield.queue_free()
+	shield = null
 

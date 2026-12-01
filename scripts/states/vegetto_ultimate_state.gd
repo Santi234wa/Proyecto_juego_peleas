@@ -8,6 +8,7 @@ var art: Sprite2D
 var poses: Array[AtlasTexture] = []
 var anchors: Array[Vector2] = []
 var did_cut := false
+var _strike_fx_timer := 0.0
 
 func enter() -> void:
 	super.enter()
@@ -26,6 +27,7 @@ func enter() -> void:
 	_temp.append(blade)
 	_build_art()
 	did_cut = false
+	_strike_fx_timer = 0.0
 	_sprite.hide()
 	_update_blade(12.0, 0.0)
 	_update_art()
@@ -56,6 +58,10 @@ func physics_update(delta: float) -> void:
 				_next(Phase.RECOVERY)
 		Phase.STRIKE:
 			_update_blade(REACH, 0)
+			_strike_fx_timer += delta
+			if _strike_fx_timer >= 0.06 and is_instance_valid(_rival):
+				_strike_fx_timer = 0.0
+				_spawn_electric_arcs(_rival.global_position, 38.0, beam_core_color, 3)
 			if elapsed >= 0.18:
 				character.play_animation("punch_1")
 				_next(Phase.BEAM)
@@ -97,6 +103,9 @@ func _contact() -> bool:
 			return true
 	return false
 
+func _on_confirmed_cutin() -> void:
+	_play_manga_cutin("res://assets/ui/ultimates/cutin_vegetto.jpg", "ESPADA ESPIRITUAL: EJECUCIÓN", Color("33d6ff"), 0.50, 1.26)
+
 func _confirm() -> void:
 	super._confirm()
 	if captured:
@@ -116,9 +125,14 @@ func _finish_cut() -> void:
 	_rival.current_energy = energy_before
 	_rival.energy_changed.emit(energy_before, _rival.data.max_energy)
 	_rival.apply_knockback(Vector2(_dir * 400, -260))
-	_ring_world(impact, 5.0, 0.28)
-	_flash(0.12)
-	_shake_camera(6.0, 0.2)
+	_spawn_slash_arc(character.global_position + Vector2(_dir * 24.0, -12.0), _dir, 215.0, 0.25, -1.25, Color(0.20, 0.84, 1.0, 0.72), Color("f1ffff"), 0.24)
+	_ring_world(impact, 6.5, 0.32)
+	_ring_world(impact, 9.5, 0.48)
+	_burst_at(impact)
+	_spawn_electric_arcs(impact, 62.0, beam_core_color, 6)
+	_manga_impact_frame(0.12, beam_color)
+	_shake_camera(8.5, 0.28)
+	_dramatic_ko_check(_rival)
 	character.invulnerable = false
 	_next(Phase.RECOVERY)
 

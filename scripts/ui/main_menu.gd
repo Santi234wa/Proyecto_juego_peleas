@@ -77,7 +77,7 @@ const OPTIONS_DEF: Array[Dictionary] = [
 	{"id": "local",    "label": "Modo local",    "icon": "res://assets/ui/menu/icon_local.png",    "icon_tag": "SWORD", "enabled": true},
 	{"id": "vs_ai",    "label": "Vs IA",         "icon": "res://assets/ui/menu/icon_vs_ai.png",    "icon_tag": "VS",    "enabled": true},
 	{"id": "training", "label": "Entrenamiento", "icon": "res://assets/ui/menu/icon_training.png", "icon_tag": "BELL",  "enabled": true},
-	{"id": "shop",     "label": "Tienda",        "icon": "res://assets/ui/menu/icon_shop.png",     "icon_tag": "CART",  "enabled": false},
+	{"id": "shop",     "label": "Tienda",        "icon": "res://assets/ui/menu/icon_shop.png",     "icon_tag": "CART",  "enabled": true},
 	{"id": "exit",     "label": "Salir",         "icon": "res://assets/ui/menu/icon_exit.png",     "icon_tag": "EXIT",  "enabled": true},
 ]
 
@@ -1133,6 +1133,8 @@ func _activate_current_option() -> void:
 	emit_signal("option_selected", opt_id)
 
 	match opt_id:
+		"shop":
+			get_tree().change_scene_to_file("res://scenes/ui/shop.tscn")
 		"story":
 			_start_story_gameplay(false)
 		"local":
@@ -1185,11 +1187,7 @@ func _start_story_gameplay(from_beginning: bool) -> void:
 	var sm = get_node_or_null("/root/StoryManager")
 	if sm:
 		sm.start_story(from_beginning)
-	var target_scene := "res://scenes/story/story_stage.tscn"
-	if ResourceLoader.exists(target_scene):
-		get_tree().change_scene_to_file(target_scene)
-	else:
-		push_error("MainMenu: No se encontró la escena '%s'." % target_scene)
+		sm.open_current_chapter()
 
 # ---------------------------------------------------------------------------
 # Animaciones de Entrada (Tweens)

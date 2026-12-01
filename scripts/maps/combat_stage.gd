@@ -15,6 +15,8 @@ func _ready() -> void:
 	_cleanup_stray_fighters()
 	_spawn_selected_fighters()
 	_bind_combat_hud()
+	if GameData.current_mode == GameData.GameMode.STORY and StoryManager.current_chapter:
+		add_child(preload("res://scripts/story/chapter_presentation.gd").new())
 	add_child(preload("res://scripts/ui/pause_menu.gd").new())
 	if GameData.current_mode == GameData.GameMode.TRAINING:
 		_build_training_controls()

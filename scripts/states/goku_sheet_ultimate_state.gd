@@ -38,9 +38,12 @@ func _draw_beam() -> void:
 	var sound := character.get_node_or_null("SFX/KiShoot") as AudioStreamPlayer2D
 	if sound and sound.stream:
 		sound.play()
-	_ring_world(_rival.global_position, 6.0, 0.35)
-	_flash(0.10)
-	_shake_camera(6.0, 0.30)
+	_ring_world(character.global_position + Vector2(_dir * 56, -8), 4.2, 0.32)
+	_ring_world(_rival.global_position, 7.5, 0.45)
+	_spawn_electric_arcs(_rival.global_position, 54.0, beam_core_color, 6)
+	_burst_at(_rival.global_position)
+	_manga_impact_frame(0.11, beam_color)
+	_shake_camera(8.5, 0.38)
 
 func _update_sheet() -> void:
 	if not _active or not is_instance_valid(sheet_actor):

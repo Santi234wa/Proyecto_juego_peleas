@@ -12,6 +12,8 @@ var susanoo_sprite: Sprite2D
 var poses: Array[AtlasTexture] = []
 var anchors: Array[Vector2] = []
 var old_speed := 1.0
+var _swung := false
+var _startup_fx_timer := 0.0
 
 func enter() -> void:
 	_sprite = character.get_node("AnimatedSprite2D")
@@ -33,13 +35,19 @@ func enter() -> void:
 	_rival = _get_rival()
 	elapsed = 0.0
 	struck = false
+	_swung = false
+	_startup_fx_timer = 0.0
 	ultimate_name = "Susanoo: corte de sentencia"
 	beam_color = Color("76b9ff")
 	beam_core_color = Color("e9faff")
 	character.play_animation("fireball")
 	_sprite.speed_scale = 0.6
+	var dim := _make_dim()
+	dim.color = Color(0.03, 0.02, 0.08, 0.0)
+	_tween().tween_property(dim, "color:a", 0.56, 0.22)
 	_build_guardian()
 	_update_pose(0)
+	_play_manga_cutin("res://assets/ui/ultimates/cutin_madara.jpg", "SUSANOO: CORTE DE SENTENCIA", Color("e62b38"), 0.52, 1.14)
 
 func physics_update(delta: float) -> void:
 	var previous := elapsed
@@ -50,6 +58,15 @@ func physics_update(delta: float) -> void:
 	else:
 		character.velocity.y = 0
 	_update_pose(elapsed)
+	if elapsed < STARTUP:
+		_startup_fx_timer += delta
+		if _startup_fx_timer >= 0.11:
+			_startup_fx_timer = 0.0
+			_spawn_electric_arcs(character.global_position + Vector2(-10.0 * _dir, -40.0), 74.0, Color("76b9ff"), 3)
+	if elapsed >= STARTUP and not _swung:
+		_swung = true
+		_spawn_slash_arc(character.global_position + Vector2(38.0 * _dir, -92.0), _dir, 235.0, -1.10, 0.65, Color(0.24, 0.68, 1.0, 0.68), Color("e9faff"), 0.28)
+		_shake_camera(6.5, 0.22)
 	if elapsed >= STARTUP and previous < STARTUP + SWING:
 		# Sample the swept blade so a low frame rate cannot skip an opponent.
 		var first := clampf((previous - STARTUP) / SWING, 0, 1)
@@ -103,10 +120,13 @@ func _try_hit(angle: float) -> void:
 			var blocked: bool = _rival.is_blocked
 			_rival.take_damage(40.0, character)
 			_rival.apply_knockback(Vector2(_dir * (100 if blocked else 420), 0 if blocked else -120))
-			_ring_world(_rival.global_position, 2.0 if blocked else 5.0, 0.25)
-			_shake_camera(2.0 if blocked else 6.0, 0.20)
+			_ring_world(_rival.global_position, 2.0 if blocked else 6.5, 0.28)
+			_shake_camera(2.5 if blocked else 8.5, 0.25)
 			if not blocked:
-				_flash(0.10)
+				_burst_at(_rival.global_position)
+				_spawn_electric_arcs(_rival.global_position, 55.0, Color("e9faff"), 5)
+				_manga_impact_frame(0.12, Color("5ec4ff"))
+				_dramatic_ko_check(_rival)
 			var sound := character.get_node_or_null("SFX/Hit") as AudioStreamPlayer2D
 			if sound and sound.stream:
 				sound.play()
@@ -126,7 +146,7 @@ func _polygon(parent: Node2D, points: Array, color: Color) -> void:
 
 func _ground_crack() -> void:
 	var crack := Line2D.new()
-	crack.width = 3
+	crack.width = 4.0
 	crack.default_color = Color("86bfff")
 	var start: Vector2 = character.global_position + Vector2(70 * _dir, 60)
 	for i in range(8):
@@ -134,6 +154,8 @@ func _ground_crack() -> void:
 	character.get_parent().add_child(crack)
 	_temp.append(crack)
 	_tween().tween_property(crack, "modulate:a", 0.0, 0.45)
+	_ring_world(start + Vector2(60 * _dir, 0), 5.0, 0.35)
+	_spawn_ground_debris(start + Vector2(40 * _dir, 0), _dir, Color("76b9ff"), 12)
 
 func _build_guardian() -> void:
 	guardian = Node2D.new()

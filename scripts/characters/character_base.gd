@@ -53,6 +53,9 @@ const DASH_TAP_WINDOW: float = 0.24
 var _speed_mult: float = 1.0
 var _damage_mult: float = 1.0
 var _cooldown_timer: float = 0.0  # Temporizador de espera post-transformación
+var _hit_flash_tween: Tween = null
+var _hit_flash_base_mod: Color = Color(1.0, 1.0, 1.0, 1.0)
+var _is_hit_flashing: bool = false
 
 # ---------------------------------------------------------------------------
 # Nodos hijos
@@ -66,6 +69,9 @@ var _aura_particles: Node = null
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
+	# Bodies collide with the stage, but never act as platforms for each other.
+	collision_layer = 32
+	collision_mask = 1
 	add_to_group("fighters")
 	_apply_game_data_override()
 	_find_child_nodes()
@@ -366,6 +372,7 @@ func finish_transform() -> void:
 	_damage_mult = data.transform_damage_mult if data else 1.5
 
 	# Quitar cualquier tinte: colores puros de los sprites reales de Super Saiyajin
+	_cancel_hit_flash_state()
 	modulate = Color(1.0, 1.0, 1.0, 1.0)
 
 	if _aura_particles:
@@ -397,6 +404,7 @@ func end_transformation() -> void:
 	invulnerable = false
 	_speed_mult = 1.0
 	_damage_mult = 1.0
+	_cancel_hit_flash_state()
 	modulate = Color(1.0, 1.0, 1.0, 1.0)
 
 	# Iniciar temporizador de enfriamiento
@@ -480,13 +488,33 @@ func play_animation(anim_name: String) -> void:
 
 	_animated_sprite.play(target_name)
 
+func _cancel_hit_flash_state() -> void:
+	if _hit_flash_tween and _hit_flash_tween.is_valid():
+		_hit_flash_tween.kill()
+	_hit_flash_tween = null
+	_is_hit_flashing = false
+
+## Restaura inmediatamente el color base si el personaje quedó teñido por un golpe.
+func reset_hit_flash() -> void:
+	if _is_hit_flashing:
+		_cancel_hit_flash_state()
+		modulate = _hit_flash_base_mod
+
 func _flash_hit() -> void:
 	if not _animated_sprite:
 		return
-	var prev_mod: Color = modulate
+	if not _is_hit_flashing:
+		_hit_flash_base_mod = modulate
+	_is_hit_flashing = true
+	if _hit_flash_tween and _hit_flash_tween.is_valid():
+		_hit_flash_tween.kill()
 	modulate = Color(1.8, 0.4, 0.4, 1.0)
-	var tw: Tween = create_tween()
-	tw.tween_property(self, "modulate", prev_mod, 0.12)
+	_hit_flash_tween = create_tween()
+	_hit_flash_tween.set_ignore_time_scale(true)
+	_hit_flash_tween.tween_property(self, "modulate", _hit_flash_base_mod, 0.12)
+	_hit_flash_tween.tween_callback(func():
+		_is_hit_flashing = false
+	)
 
 func set_facing(facing_right: bool) -> void:
 	is_facing_right = facing_right

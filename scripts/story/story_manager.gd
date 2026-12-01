@@ -174,6 +174,8 @@ func _on_match_finished(winner_key: String) -> void:
 
 	var won: bool = (winner_key == "player1")
 	last_match_won = won
+	if won and current_chapter:
+		SaveManager.grant_reward(current_chapter.chapter_id,100)
 
 	print("[StoryManager] 🏁 Resultado de combate en ECOS:")
 	print("  Ganador: %s (Victoria del jugador: %s)" % [winner_key, str(won)])
@@ -190,6 +192,15 @@ func _on_match_finished(winner_key: String) -> void:
 ## Reintenta el combate del capítulo actual.
 func retry_current_chapter() -> void:
 	prepare_combat_for_current_chapter()
+
+func open_current_chapter() -> void:
+	if not current_chapter: load_chapter(current_chapter_index)
+	if not current_chapter: return
+	prepare_combat_for_current_chapter()
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	var path := "res://scenes/story/story_stage.tscn" if current_chapter_index==1 else CharacterFactory.get_map_scene_path(current_chapter.map_id)
+	get_tree().change_scene_to_file.call_deferred(path)
 
 # ---------------------------------------------------------------------------
 # Avance y Decisiones

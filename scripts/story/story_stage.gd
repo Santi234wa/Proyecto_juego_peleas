@@ -322,6 +322,7 @@ func _show_chapter_completed_screen() -> void:
 	var sm = get_node_or_null("/root/StoryManager")
 	if sm:
 		sm.advance_chapter("chapter_02")
+		SaveManager.grant_reward("chapter_01",100)
 
 	# Fundido a negro y presentación de la tarjeta manga de victoria
 	black_overlay.visible = true
@@ -340,8 +341,7 @@ func _show_chapter_completed_screen() -> void:
 	)
 
 func _on_continue_button_pressed() -> void:
-	print("[StoryStage] 🚪 Regresando al Menú Principal...")
-	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	StoryManager.open_current_chapter()
 
 # ---------------------------------------------------------------------------
 # Gestión de Diálogos y Efecto Máquina de Escribir (Typewriter)

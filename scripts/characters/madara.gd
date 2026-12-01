@@ -13,6 +13,10 @@ var _sharingan_particles: CPUParticles2D = null
 func _ready() -> void:
 	# Por defecto, Madara puede iniciar como P2 en combate versus
 	super._ready()
+	var importer := preload("res://scripts/characters/attack_animation_import.gd").new()
+	importer.character_id = "madara"
+	importer.name = "ImportedAnimationLoader"
+	add_child(importer)
 	_setup_sharingan_aura()
 
 func _setup_state_machine() -> void:
