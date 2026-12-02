@@ -17,6 +17,7 @@ var _step_lunge: float = 50.0
 var _step_anim: String = "punch_1"
 
 func enter() -> void:
+	whiff_recovery = false
 	_elapsed = 0.0
 	_hitbox_was_active = false
 	_buffered_next_attack = false
@@ -97,6 +98,7 @@ func physics_update(delta: float) -> void:
 	elif _elapsed >= _step_active_end and _hitbox_was_active:
 		_hitbox_was_active = false
 		if _hitbox:
+			whiff_recovery = not _hitbox.made_contact()
 			_hitbox.deactivate()
 
 	# Fin del paso de ataque

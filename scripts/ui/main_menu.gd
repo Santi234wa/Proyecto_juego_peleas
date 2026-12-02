@@ -183,7 +183,10 @@ func _ready() -> void:
 	_init_initial_banner(0)
 	_update_story_submenu_visibility(false)
 
-	_play_intro_animations()
+	if bool(get_meta("from_intro_cinematic", false)):
+		_prepare_seamless_intro_entry()
+	else:
+		_play_intro_animations()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
@@ -1192,6 +1195,36 @@ func _start_story_gameplay(from_beginning: bool) -> void:
 # ---------------------------------------------------------------------------
 # Animaciones de Entrada (Tweens)
 # ---------------------------------------------------------------------------
+func _prepare_seamless_intro_entry() -> void:
+	# Recibe la entrega del logotipo desde la cinemática sin duplicarlo ni hacer salto.
+	if _logo_node:
+		_logo_node.modulate.a = 0.0
+	if _panel_manga:
+		_panel_manga.position.x = -240.0
+	if _char_holder:
+		_char_holder.modulate.a = 0.0
+	for holder: Control in _option_nodes:
+		holder.modulate.a = 0.0
+
+func complete_seamless_intro_entry() -> void:
+	if _logo_node:
+		_logo_node.modulate.a = 1.0
+	if _panel_manga:
+		var tw_panel := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw_panel.tween_property(_panel_manga, "position:x", 0.0, 0.34)
+	if _char_holder:
+		var tw_char := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw_char.tween_interval(0.10)
+		tw_char.tween_property(_char_holder, "modulate:a", 1.0, 0.28)
+	for i in range(_option_nodes.size()):
+		var holder: Control = _option_nodes[i]
+		var fx: float = holder.position.x
+		holder.position.x = fx + 80.0
+		var tw_opt := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw_opt.tween_interval(0.05 + (i * 0.04))
+		tw_opt.tween_property(holder, "position:x", fx, 0.24)
+		tw_opt.parallel().tween_property(holder, "modulate:a", 1.0, 0.24)
+
 func _play_intro_animations() -> void:
 	if _panel_manga:
 		_panel_manga.position.x = -240.0

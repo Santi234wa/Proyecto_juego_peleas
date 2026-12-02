@@ -165,11 +165,11 @@ func _show_ko_announcement() -> void:
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
 	var center_x := viewport_size.x * 0.5
-	var label_shadow := _make_ko_label(ORANGE, 48)
+	var label_shadow := _make_ko_label(ORANGE, 6)
 	label_shadow.position = Vector2(center_x - 146.0 + 4.0, viewport_size.y * 0.43 + 5.0)
 	label_shadow.modulate.a = 0.0
 	_ko_ui.add_child(label_shadow)
-	var label := _make_ko_label(YELLOW, 48)
+	var label := _make_ko_label(YELLOW, 4)
 	label.position = Vector2(center_x - 146.0 + viewport_size.x * 0.38, viewport_size.y * 0.43)
 	label.modulate.a = 0.0
 	label.scale = Vector2(0.86, 0.86)

@@ -3,6 +3,7 @@ var health_ui: Node
 var fighter: Node
 var right_side := false
 var energy := 0.0
+var ki_above_threshold := false
 var full_flash := 0.0
 var portrait: Texture2D
 var portrait_region := Rect2()
@@ -15,6 +16,7 @@ func bind(source: Node) -> void:
 	fighter = source._character_node
 	right_side = source.is_player_2
 	energy = fighter.current_energy / max_energy()
+	ki_above_threshold = fighter.current_energy >= GameData.ULTIMATE_KI_COST
 	var id: String = fighter.data.id if fighter.data else "dummy"
 	if id == "goku_echo": id = "goku"
 	var path := "res://assets/ui/menu/banner_%s.png" % id
@@ -29,8 +31,11 @@ func bind(source: Node) -> void:
 	var entrance := create_tween()
 	entrance.tween_property(self,"position:x",0.0,0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-func _energy_changed(current: float, maximum: float) -> void:
-	if current >= maximum and energy < 0.99: full_flash = 0.25
+func _energy_changed(current: float, _maximum: float) -> void:
+	var above := current >= GameData.ULTIMATE_KI_COST
+	if above and not ki_above_threshold:
+		full_flash = 0.25
+	ki_above_threshold = above
 
 func max_energy() -> float:
 	return maxf(1,fighter.data.max_energy) if fighter.data else 100.0

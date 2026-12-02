@@ -6,7 +6,7 @@
 script = ExtResource("1_cd")
 id = "goku_echo"
 display_name = "Eco de Goku"
-max_health = 100.0
+max_health = 140.0
 max_energy = 100.0
 move_speed = 200.0
 jump_force = -680.0

@@ -7,6 +7,8 @@ extends CharacterState
 
 const GRAVITY: float = 980.0
 
+var whiff_recovery := false
+
 var _hitbox: Hitbox = null
 var _elapsed: float = 0.0
 var _total_duration: float = 0.5
@@ -15,6 +17,7 @@ var _active_end: float = 0.35
 var _hitbox_was_active: bool = false
 
 func enter() -> void:
+	whiff_recovery = false
 	_elapsed = 0.0
 	_hitbox_was_active = false
 
@@ -57,6 +60,7 @@ func physics_update(delta: float) -> void:
 	elif _elapsed >= _active_end and _hitbox_was_active:
 		_hitbox_was_active = false
 		if _hitbox:
+			whiff_recovery = not _hitbox.made_contact()
 			_hitbox.deactivate()
 
 	# ── Fin del ataque ─────────────────────────────────────────────────────

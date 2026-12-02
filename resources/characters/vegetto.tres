@@ -6,7 +6,7 @@
 script = ExtResource("1_cdata")
 id = "vegetto"
 display_name = "Vegetto"
-max_health = 120.0
+max_health = 168.0
 move_speed = 215.0
 damage_basic = 14.0
 damage_special = 28.0

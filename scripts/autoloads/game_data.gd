@@ -35,6 +35,9 @@ var round_wins: Dictionary = {"player1": 0, "player2": 0}
 ## Monedas acumuladas en la sesión (se suman al guardar).
 var session_coins: int = 0
 var match_reward_paid := false
+var next_round_ki := {}
+var rival_memory := preload("res://scripts/ai/rival_memory.gd").new()
+
 
 ## Estadísticas de la partida en curso, mantenidas entre rondas.
 var combat_stats: Dictionary = {}
@@ -90,6 +93,10 @@ func report_round_winner(winner_key: String) -> void:
 	emit_signal("round_ended", winner_key)
 
 	if round_wins[winner_key] >= rounds_to_win:
+		next_round_ki.clear()
+		if rival_memory.active:
+			rival_memory.complete_match()
+			SaveManager.save_rival_memory(rival_memory)
 		if not match_reward_paid and current_mode in [GameMode.LOCAL,GameMode.VS_AI]:
 			match_reward_paid=true
 			SaveManager.grant_reward("",40 if winner_key=="player1" or current_mode==GameMode.LOCAL else 20)
@@ -130,6 +137,8 @@ func _spawn_victory_screen(winner_key: String) -> void:
 
 ## Reinicia contadores de ronda (entre combates de historia, por ejemplo).
 func reset_match() -> void:
+	next_round_ki.clear()
+	rival_memory.active = false
 	match_reward_paid=false
 	round_wins = {"player1": 0, "player2": 0}
 	round_winner = ""

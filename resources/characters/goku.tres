@@ -6,7 +6,7 @@
 script = ExtResource("1_g6noj")
 id = "goku"
 display_name = "Goku"
-max_health = 110.0
+max_health = 154.0
 move_speed = 200.0
 damage_basic = 11.0
 attack_duration = 0.40
