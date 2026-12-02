@@ -14,6 +14,17 @@ var player2: CharacterBase = null
 func _ready() -> void:
 	_cleanup_stray_fighters()
 	_spawn_selected_fighters()
+	if player1 and player2:
+		for fighter: CharacterBase in [player1, player2]:
+			if GameData.next_round_ki.has(fighter.player_id):
+				fighter.current_energy = clampf(GameData.next_round_ki[fighter.player_id], 0, fighter.data.max_energy)
+				fighter.energy_changed.emit(fighter.current_energy, fighter.data.max_energy)
+		GameData.next_round_ki.clear()
+		GameData.round_ended.connect(_bank_round_ki)
+		if GameData.current_mode in [GameData.GameMode.VS_AI, GameData.GameMode.STORY] and player2.has_node("EnemyAI"):
+			if not GameData.rival_memory.active:
+				SaveManager.load_rival_memory(GameData.rival_memory)
+			player1.state_machine.state_changed.connect(_observe_player)
 	_bind_combat_hud()
 	if GameData.current_mode == GameData.GameMode.STORY and StoryManager.current_chapter:
 		add_child(preload("res://scripts/story/chapter_presentation.gd").new())
@@ -23,6 +34,14 @@ func _ready() -> void:
 	var game_data := get_node_or_null("/root/GameData")
 	if game_data and game_data.has_method("begin_combat_tracking"):
 		game_data.begin_combat_tracking()
+
+func _observe_player(_previous: String, action: String) -> void:
+	if player1.current_health > 0 and player2.current_health > 0 and not InputManager.is_player_ai(1):
+		GameData.rival_memory.observe(action)
+
+func _bank_round_ki(winner: String) -> void:
+	if GameData.round_wins[winner] < GameData.rounds_to_win:
+		GameData.next_round_ki = {1: player1.current_energy, 2: player2.current_energy}
 
 func _cleanup_stray_fighters() -> void:
 	# Eliminar cualquier muñeco o nodo estático residual de prototipos previos

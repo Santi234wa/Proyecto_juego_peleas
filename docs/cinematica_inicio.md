@@ -17,15 +17,19 @@ Las rutas existentes de regreso a `main_menu.tscn` se conservan: no pasan por es
 
 ## Secuencia y recursos
 
-0–2 s: oscuridad, motas de Ki y fractura horizontal. 2–5 s: cuatro paneles entran desde direcciones alternas, con los banners originales y sprites idle animados en base. 5–7 s: los paneles se separan, las grietas revelan recortes en movimiento de las tres arenas y chocan las dos energías. 7–10 s: el logo original entra con impacto y rebote leve. 10–11,4 s: la composición se disuelve sobre el menú real, ya animado detrás.
+Revisión de dirección: montaje de combate inspirado en el ritmo de Budokai 3, adaptado a nuestros sprites 2D. Se retiraron las cuatro tarjetas y los nombres sobreimpresos.
 
-Se reutilizan los mapas, banners, logo y SpriteFrames idle de las escenas existentes. No se instancian luchadores de combate en el árbol: solo se leen sus fotogramas. Los sprites se dibujan con escala entera 4 y posiciones redondeadas en el lienzo de diseño; Nearest y ajuste uniforme de la composición mantienen proporción en distintas ventanas. No se modifica la resolución ni el renderizador del juego.
+0–0,65 s: inserto de Goku. 0,65–3,85 s: carrera, golpe, respuesta aérea de Naruto y ráfaga de Goku en Valle del Fin. 3,85–4,4 s: inserto de Madara. 4,4–6,8 s: disparo de Madara, evasión y contraataque de Vegetto en el Torneo. 6,8–8,3 s: choque final de Goku y Vegetto en Dimensión de los Ecos. 8,3–11,4 s: logo y transición al menú.
+
+Los actores usan fotogramas reales de locomoción, salto y ataque, con escalas enteras 6 y 7, estelas y sombras. Es coreografía visual independiente del combate real. No reproduce la animación 3D ni la música del juego de referencia.
+
+Se reutilizan mapas, retratos, logo y SpriteFrames de las escenas existentes. No se instancian luchadores de combate en el árbol: solo se leen sus fotogramas. Nearest, escalas enteras de los actores y ajuste uniforme de la composición mantienen la proporción. No se modifica la resolución ni el renderizador del juego.
 
 No existe una preferencia global de efectos reducidos en esta versión. La escena expone `reduced_effects`, que elimina la breve vibración del impacto; la secuencia evita destellos blancos a pantalla completa. No se añadieron opciones al menú.
 
 ## Sonido
 
-No había archivos WAV/OGG/MP3 reutilizables en el repositorio. Se crean cuatro sonidos arcade originales mediante AudioStreamWAV, sin descargas ni dependencias: activación, entradas de panel, choque y logo. Usan el bus SFX existente y reproductores hijos de la apertura, detenidos al omitir y liberados al salir. No falta ningún recurso obligatorio; una banda sonora o efectos grabados específicos pueden sustituir estas señales originales más adelante. No se incluye música nueva.
+No había archivos WAV/OGG/MP3 reutilizables. Se crean cuatro efectos arcade originales mediante AudioStreamWAV y una base rítmica original de bajo y percusión sintetizados, sin descargas ni dependencias. Los reproductores pertenecen a la apertura, usan los buses SFX/Music y se detienen al omitir. No falta ningún recurso obligatorio; estos sonidos pueden sustituirse por grabaciones específicas más adelante.
 
 ## Validación real
 
@@ -52,8 +56,8 @@ El mantenimiento de Enter se verifica de forma automatizada a través del mismo 
 
 ## Capturas de Godot
 
-![Despertar](capturas_intro/intro_01_energy.png)
-![Guerreros](capturas_intro/intro_02_warriors.png)
-![Fragmentos de mundos](capturas_intro/intro_03_worlds.png)
+![Inserto inicial](capturas_intro/intro_01_energy.png)
+![Goku contra Naruto](capturas_intro/intro_02_warriors.png)
+![Madara contra Vegetto](capturas_intro/intro_03_worlds.png)
 ![Choque](capturas_intro/intro_04_collision.png)
 ![Logo](capturas_intro/intro_05_logo.png)

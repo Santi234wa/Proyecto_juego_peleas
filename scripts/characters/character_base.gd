@@ -60,6 +60,7 @@ var _is_hit_flashing: bool = false
 # ---------------------------------------------------------------------------
 # Nodos hijos
 # ---------------------------------------------------------------------------
+@onready var body_shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
 var state_machine = null
 var _animated_sprite: AnimatedSprite2D = null
 var _aura_particles: Node = null
@@ -119,7 +120,9 @@ func _physics_process(delta: float) -> void:
 	_update_dash_input(delta)
 	if state_machine:
 		state_machine.physics_update(delta)
+	var start_x := global_position.x
 	move_and_slide()
+	_resolve_body_contact(start_x)
 	var training := _is_training_mode()
 	if training:
 		var training_max_energy: float = data.max_energy if data else 100.0
@@ -142,6 +145,39 @@ func _physics_process(delta: float) -> void:
 	# ── Cuenta regresiva de enfriamiento (Cooldown) ─────────────────────
 	if _cooldown_timer > 0.0:
 		_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
+
+## Horizontal contact only. A fighter can cross above the rival, never stand on them.
+func _resolve_body_contact(start_x: float) -> void:
+	var rival := get_opponent() as CharacterBase
+	if not rival or not body_shape or not rival.body_shape:
+		return
+	if current_health <= 0 or rival.current_health <= 0:
+		return
+	# Choreographed ultimates own their positions until the sequence ends.
+	for fighter: CharacterBase in [self, rival]:
+		if fighter.state_machine and fighter.state_machine.current_state and fighter.state_machine.current_state.name == &"Ultimate":
+			return
+	var body := body_shape.global_transform * body_shape.shape.get_rect()
+	var other := rival.body_shape.global_transform * rival.body_shape.shape.get_rect()
+	if body.end.y <= other.position.y or other.end.y <= body.position.y:
+		return
+	var center := body.get_center().x
+	var other_center := other.get_center().x
+	var side := signf(center + start_x - global_position.x - other_center)
+	if side == 0:
+		side = -1.0 if player_id < rival.player_id else 1.0
+	# Use the torso, so fists still reach at point-blank range.
+	var spacing := minf(body.size.x * 0.4, 21.0) + minf(other.size.x * 0.4, 21.0)
+	var penetration := spacing - (center - other_center) * side
+	if penetration <= 0:
+		return
+	var before := global_position.x
+	move_and_collide(Vector2(side * penetration, 0))
+	var remaining := penetration - (global_position.x - before) * side
+	if remaining > 0.05:
+		rival.move_and_collide(Vector2(-side * remaining, 0))
+	if velocity.x * side < 0:
+		velocity.x = 0
 
 func _process(delta: float) -> void:
 	if state_machine:
@@ -260,7 +296,7 @@ func try_perfect_guard(attacker: Node) -> bool:
 
 ## Aplica daño. Si está bloqueando, reduce al 50%.
 func take_damage(amount: float, attacker: Node = null) -> void:
-	if invulnerable:
+	if invulnerable or current_health <= 0:
 		return
 
 	var max_hp: float = data.max_health if data else 100.0

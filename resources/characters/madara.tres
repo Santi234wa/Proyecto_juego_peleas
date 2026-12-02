@@ -6,7 +6,7 @@
 script = ExtResource("1_cdata")
 id = "madara"
 display_name = "Madara"
-max_health = 105.0
+max_health = 147.0
 max_energy = 100.0
 move_speed = 195.0
 jump_force = -690.0

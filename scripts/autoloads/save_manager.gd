@@ -153,6 +153,22 @@ func reset_ecos_progress() -> void:
 # ---------------------------------------------------------------------------
 
 ## Retorna el total de monedas guardadas en disco (sin las de la sesión actual).
+func load_rival_memory(memory: RefCounted) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(save_path)
+	memory.start(cfg.get_value("rival", "matches", 0), cfg.get_value("rival", "habits", {}))
+
+func save_rival_memory(memory: RefCounted) -> void:
+	var cfg := ConfigFile.new()
+	var err := cfg.load(save_path)
+	if err != OK and err != ERR_FILE_NOT_FOUND:
+		push_error("No se pudo leer el perfil del rival.")
+		return
+	cfg.set_value("rival", "matches", memory.matches)
+	cfg.set_value("rival", "habits", memory.habits)
+	if cfg.save(save_path) != OK:
+		push_error("No se pudo guardar el perfil del rival.")
+
 func get_total_coins() -> int:
 	var cfg := ConfigFile.new()
 	if cfg.load(save_path) != OK:

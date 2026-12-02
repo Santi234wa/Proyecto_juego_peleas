@@ -8,6 +8,7 @@ var _buffered: bool = false
 var _last_attack_time: float = -999.0
 
 func enter() -> void:
+	whiff_recovery = false
 	if Time.get_ticks_msec() / 1000.0 - _last_attack_time > 0.40:
 		combo_step = 0
 	_elapsed = 0.0
@@ -72,6 +73,7 @@ func physics_update(delta: float) -> void:
 	elif _elapsed >= _active_end and _hitbox_was_active:
 		_hitbox_was_active = false
 		if _hitbox:
+			whiff_recovery = not _hitbox.made_contact()
 			_hitbox.deactivate()
 	var can_chain := _buffered and combo_step < base_animations.size() - 1
 	if can_chain and _elapsed >= _active_end + 0.04 or _elapsed >= _total_duration:

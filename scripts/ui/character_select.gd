@@ -1271,7 +1271,7 @@ func _update_stat_bars(bars: Dictionary, data: CharacterData) -> void:
 	if not data:
 		return
 	# Normalización de stats a escala 0.0 - 1.0
-	var health_ratio := clampf(data.max_health / 130.0, 0.15, 1.0)
+	var health_ratio := clampf(data.max_health / 182.0, 0.15, 1.0)
 	var speed_ratio  := clampf(data.move_speed / 250.0, 0.15, 1.0)
 	var damage_ratio := clampf(data.damage_basic / 12.0, 0.15, 1.0)
 

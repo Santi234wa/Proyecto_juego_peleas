@@ -12,6 +12,8 @@ signal hit_registered(hurtbox: Area2D, damage_amount: float)
 @export var owner_character: CharacterBase = null
 
 ## Daño que inflige este golpe (se actualiza en activate)
+const PUNISH_KI := 4.0
+
 var damage: float = 0.0
 
 ## Vector de empuje (knockback) aplicado a la víctima
@@ -47,6 +49,9 @@ func deactivate() -> void:
 	knockback_vector = Vector2.ZERO
 
 ## Comprueba manualmente hurtboxes ya solapados
+func made_contact() -> bool:
+	return not _hit_targets.is_empty()
+
 func check_overlaps() -> void:
 	if not monitoring:
 		return
@@ -54,7 +59,7 @@ func check_overlaps() -> void:
 		_on_area_entered(area)
 
 func _on_area_entered(area: Area2D) -> void:
-	if not area.is_in_group("hurtbox"):
+	if not monitoring or not area.is_in_group("hurtbox"):
 		return
 
 	if owner_character and area.get("owner_character") == owner_character:
@@ -67,6 +72,12 @@ func _on_area_entered(area: Area2D) -> void:
 	var defender=area.get("owner_character")
 	if defender is CharacterBase and defender.try_perfect_guard(owner_character):
 		return
+	var punish := false
+	if defender is CharacterBase and owner_character and owner_character.state_machine and owner_character.state_machine.current_state is AttackState:
+		var recovery := defender.state_machine.current_state as AttackState if defender.state_machine else null
+		if recovery and recovery.whiff_recovery and not defender.invulnerable and not defender.is_blocked and defender.current_health > 0:
+			punish = true
+			recovery.whiff_recovery = false
 	emit_signal("hit_registered", area, damage)
 
 	if area.has_method("receive_hit"):
@@ -81,6 +92,13 @@ func _on_area_entered(area: Area2D) -> void:
 		var base_gain: float = owner_character.data.energy_on_hit_dealt
 		if owner_character.is_transformed:
 			var mult: float = owner_character.data.ki_gain_hit_mult_transformed
-			owner_character.gain_energy(base_gain * mult)
+			owner_character.gain_energy(base_gain * mult + (PUNISH_KI if punish else 0.0))
 		else:
-			owner_character.gain_energy(base_gain)
+			owner_character.gain_energy(base_gain + (PUNISH_KI if punish else 0.0))
+
+	if punish:
+		var fx := preload("res://scripts/effects/perfect_guard_fx.gd").new()
+		fx.fighter = owner_character
+		fx.caption = "¡CASTIGO!"
+		fx.accent = Color("ffd23f")
+		owner_character.add_child(fx)

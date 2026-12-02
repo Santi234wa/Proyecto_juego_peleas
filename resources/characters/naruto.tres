@@ -6,7 +6,7 @@
 script = ExtResource("1_g6noj")
 id = "naruto"
 display_name = "Naruto"
-max_health = 100.0
+max_health = 140.0
 max_energy = 100.0
 move_speed = 210.0
 jump_force = -700.0

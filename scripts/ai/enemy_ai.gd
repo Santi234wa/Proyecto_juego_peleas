@@ -30,6 +30,7 @@ var _block_timer: float = 0.0
 var _state_timer: float = 0.0
 
 # Parámetros calibrados por dificultad
+var _guard_decision_remaining := 0.0
 var _block_chance: float = 0.40
 var _transform_chance: float = 0.40
 var _ultimate_chance: float = 0.40
@@ -151,8 +152,11 @@ func _process_ai_state(delta: float) -> void:
 	var target_is_attacking: bool = _is_target_attacking()
 
 	# Interrupción de guardia reactiva: si el rival ataca cerca y la tirada de bloqueo acierta
-	if target_is_attacking and abs_dist <= attack_range * 1.6:
-		if current_ai_state != "AIBlock" and randf() < _block_chance and difficulty >= 1:
+	_guard_decision_remaining = maxf(0, _guard_decision_remaining - delta)
+	if target_is_attacking and abs_dist <= attack_range * 1.6 and _guard_decision_remaining == 0:
+		_guard_decision_remaining = _reaction_interval()
+		var guard_chance := minf(0.88, _block_chance + 0.25 * GameData.rival_memory.tendency("Attack"))
+		if current_ai_state != "AIBlock" and randf() < guard_chance and (difficulty >= 1 or GameData.rival_memory.active):
 			_enter_block()
 			return
 
@@ -209,28 +213,28 @@ func _process_ai_state(delta: float) -> void:
 # Transiciones y Decisiones
 # ---------------------------------------------------------------------------
 
+func _reaction_interval() -> float:
+	return _think_interval * (1.0 - 0.32 * GameData.rival_memory.experience())
+
 func _decide_next_action(abs_dist: float, dir_to_target: float) -> void:
-	_think_timer = _think_interval * randf_range(0.9, 1.1)
+	_think_timer = _reaction_interval() * randf_range(0.9, 1.1)
 
 	# 1. Si está en rango de golpe cuerpo a cuerpo:
 	if abs_dist <= attack_range:
 		# Posibilidad de retroceder (backstep) para medir distancia si está en dificultad Normal o Difícil
-		if randf() < _backstep_chance and difficulty >= 1:
+		var retreat_chance := _backstep_chance * (1.0 - GameData.rival_memory.tendency("Blocking"))
+		if randf() < retreat_chance and difficulty >= 1:
 			_enter_backstep()
 		else:
 			_enter_attack(dir_to_target)
 		return
 
-	# 2. Si está fuera de rango pero tiene Ki al 100% y es Difícil: puede desatar Ultimate si es viable
-	if difficulty == 2 and character.has_method("can_ultimate") and character.can_ultimate():
-		if randf() < _ultimate_chance:
-			_enter_attack(dir_to_target)
-			return
-
 	# 2.5. Ataque Especial a media distancia (proyectil característico)
 	var sp_cost: float = character.data.energy_cost_special if character.data else 20.0
 	if character.current_energy >= sp_cost and abs_dist > attack_range and abs_dist <= 280.0:
-		if randf() < 0.45:
+		# Close distance against projectile users; catch frequent jumps from range.
+		var special_chance := 0.45 - 0.35 * GameData.rival_memory.tendency("Special") + 0.2 * GameData.rival_memory.tendency("Jump")
+		if randf() < special_chance:
 			character.set_facing(dir_to_target > 0.0)
 			InputManager.trigger_ai_action(character.player_id, "special")
 			_transition_to("AIIdle")
@@ -260,7 +264,7 @@ func _transition_to(next_state: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _execute_attack() -> void:
-	# 1. Ultimate: solo disponible con Ki al 100% (prioridad en Difícil)
+	# 1. Ultimate: comprobar el coste real antes de lanzarla a corta distancia
 	if difficulty >= 1 and character.has_method("can_ultimate") and character.can_ultimate():
 		if randf() < _ultimate_chance:
 			InputManager.trigger_ai_action(character.player_id, "ultimate")

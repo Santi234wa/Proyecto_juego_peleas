@@ -18,7 +18,16 @@ func run() -> void:
 	var save_before=FileAccess.get_file_as_bytes(save.save_path) if FileAccess.file_exists(save.save_path) else PackedByteArray()
 	check(ProjectSettings.get_setting("application/run/main_scene")=="res://scenes/cinematics/intro_cinematic.tscn","Project boots into opening")
 	var intro=spawn_intro()
-	for entry in [[0.9,"01_energy"],[3.9,"02_warriors"],[6.1,"03_worlds"],[6.45,"04_collision"],[8.2,"05_logo"]]:
+	var checkpoints := [
+		[1.70, "01_grieta_dimensional"],
+		[4.60, "02_valle_del_fin"],
+		[8.20, "03_torneo"],
+		[10.80, "04_goku_vs_madara"],
+		[15.40, "05_colision_energia"],
+		[18.60, "06_shenlong"],
+		[21.20, "07_logo"]
+	]
+	for entry in checkpoints:
 		intro.timeline.seek(entry[0],true)
 		await wait(0.05)
 		if DisplayServer.get_name()!="headless":
@@ -26,12 +35,16 @@ func run() -> void:
 			root.get_texture().get_image().save_png("user://intro_"+entry[1]+".png")
 	intro.timeline.seek(0,true)
 	var start=Time.get_ticks_msec()
-	await wait(12.1)
+	await wait(24.8)
 	check(not is_instance_valid(intro),"Full opening frees its scene")
 	check(current_scene.scene_file_path=="res://scenes/ui/main_menu.tscn","Full opening reaches main menu")
-	check(Time.get_ticks_msec()-start>=11000,"Full timeline plays at real duration")
+	check(Time.get_ticks_msec()-start>=23500,"Full timeline plays at real duration")
+	if DisplayServer.get_name()!="headless":
+		await wait(0.45)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("user://intro_08_menu_principal.png")
 	current_scene.free()
-	for phase in [0.5,2.9,5.6,8.0,10.3]:
+	for phase in [1.0, 5.2, 8.2, 11.2, 15.6, 22.8]:
 		intro=spawn_intro()
 		intro.timeline.seek(phase,true)
 		await wait(0.05)
