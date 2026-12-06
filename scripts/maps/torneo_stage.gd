@@ -23,6 +23,8 @@ extends CombatStage
 @export var ambience_audio_path: String = "res://assets/audio/ambience/torneo_breeze.ogg"
 @export var ambience_volume_db: float = -6.0
 
+var _wind_clock := 0.0
+var _wind_material: ShaderMaterial
 var _bg_sprite: Sprite2D = null
 var _leaves_node: Node2D = null
 var _clouds_node: Node2D = null
@@ -51,6 +53,12 @@ func _setup_ambient_shader() -> void:
 			mat.set_shader_parameter("banner_wave_strength", banner_wave_strength)
 			mat.set_shader_parameter("enable_pixel_snap", enable_pixel_snap)
 			_bg_sprite.material = mat
+			_wind_material = mat
+
+func _process(delta: float) -> void:
+	if _wind_material:
+		_wind_clock += delta
+		_wind_material.set_shader_parameter("clock", _wind_clock)
 
 func _setup_ambient_clouds() -> void:
 	if not enable_clouds:

@@ -145,6 +145,32 @@ func _update_effects() -> void:
 		_motes.queue_redraw()
 
 func _draw_motes() -> void:
+	if not reduced_effects:
+		# Alternate the two portal links. Each pulse unwinds toward the central rift.
+		for portal in 2:
+			var origin := Vector2(395, 242) if portal == 0 else Vector2(1344, 248)
+			var phase := fposmod(elapsed * 0.19 + portal * 0.5, 1.0)
+			if phase >= 0.60:
+				continue
+			var lead := phase / 0.60
+			var last := origin
+			for segment in 13:
+				var u := clampf(lead - (12 - segment) * 0.018, 0, 1)
+				var bend := sin(PI * u)
+				var point := origin.lerp(CENTER, u)
+				point.y += bend * (71.0 + 8.0 * sin(u * TAU * 3.0 - elapsed * 2.0))
+				if segment > 0 and last.distance_squared_to(point) > 1:
+					var alpha := sin(PI * lead) * intensity * float(segment) / 12.0
+					_motes.draw_line(last.round(), point.round(), Color(0.76, 0.40, 1, alpha * 0.30), 5)
+					_motes.draw_line(last.round(), point.round(), Color(0.98, 0.81, 1, alpha), 2)
+				last = point
+		for i in 12:
+			var orbit := elapsed * (0.55 + (i % 3) * 0.12) + i * 2.39
+			var radius := 52.0 + i * 6.0
+			var head := CENTER + Vector2(cos(orbit), sin(orbit) * 0.43) * radius
+			var tail := CENTER + Vector2(cos(orbit - 0.15), sin(orbit - 0.15) * 0.43) * radius
+			_motes.draw_line(tail.round(), head.round(), Color(0.81, 0.53, 1, 0.53 * intensity), 2)
+
 	var count := mini(particle_count, 3) if reduced_effects else particle_count
 	for i in range(clampi(count, 0, MOTE_ANCHORS.size())):
 		var progress := fposmod(elapsed * 0.095 + float(i) * 0.137, 1.0)

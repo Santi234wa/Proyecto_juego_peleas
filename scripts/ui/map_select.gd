@@ -20,7 +20,8 @@ const BASE_SIZE := Vector2(680.0, 400.0)
 const MAPS: Array[Dictionary] = [
 	{"id": "valle_del_fin", "name": "VALLE DEL FIN", "subtitle": "ESTATUAS  ·  ATARDECER", "texture": "res://assets/maps/valle_del_fin.png"},
 	{"id": "torneo", "name": "TORNEO DE ARTES MARCIALES", "subtitle": "ARENA  ·  DIA", "texture": "res://assets/maps/torneo_artes_marciales.png"},
-	{"id": "dimension_ecos", "name": "DIMENSION DE LOS ECOS", "subtitle": "RUPTURA  ·  COSMICA", "texture": "res://assets/maps/dimension_ecos.png"}
+	{"id": "dimension_ecos", "name": "DIMENSION DE LOS ECOS", "subtitle": "RUPTURA  ·  COSMICA", "texture": "res://assets/maps/dimension_ecos.png"},
+	{"id": "observatorio", "name": "EL ÚLTIMO OBSERVATORIO", "subtitle": "ECLIPSE  ·  TORMENTA", "texture": "res://assets/maps/observatorio.png"}
 ]
 
 const INK := Color("100d19")
@@ -210,7 +211,7 @@ func _build_ui() -> void:
 	_canvas.add_child(pick_label)
 	for index in range(MAPS.size()):
 		var card := _create_map_card(index)
-		card.position = Vector2(12 + index * 220, 248)
+		card.position = Vector2(12 + index * 165, 248)
 		_canvas.add_child(card)
 		_cards.append(card)
 		_thumbnails.append(card.get_node("Thumbnail") as TextureRect)
@@ -296,7 +297,7 @@ func _create_map_card(index: int) -> Button:
 	var map: Dictionary = MAPS[index]
 	var card := Button.new()
 	card.name = "MapCard_%s" % map.id
-	card.size = Vector2(212, 91)
+	card.size = Vector2(157, 91)
 	card.focus_mode = Control.FOCUS_NONE
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	card.disabled = not _is_unlocked(map.id)
@@ -307,7 +308,7 @@ func _create_map_card(index: int) -> Button:
 	var thumbnail := TextureRect.new()
 	thumbnail.name = "Thumbnail"
 	thumbnail.position = Vector2(4, 4)
-	thumbnail.size = Vector2(204, 52)
+	thumbnail.size = Vector2(149, 52)
 	thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	thumbnail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -317,18 +318,18 @@ func _create_map_card(index: int) -> Button:
 	card.add_child(thumbnail)
 	var map_name := _label(map.name, 9, PAPER)
 	map_name.position = Vector2(7, 59)
-	map_name.size = Vector2(198, 14)
+	map_name.size = Vector2(143, 14)
 	map_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(map_name)
 	var map_subtitle := _label(map.subtitle, 7, MUTED)
 	map_subtitle.position = Vector2(7, 74)
-	map_subtitle.size = Vector2(198, 11)
+	map_subtitle.size = Vector2(143, 11)
 	map_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(map_subtitle)
 	if not _is_unlocked(map.id):
 		var locked := _label("BLOQUEADO", 7, MUTED)
 		locked.position = Vector2(4, 18)
-		locked.size = Vector2(204, 16)
+		locked.size = Vector2(149, 16)
 		locked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(locked)
 	card.pressed.connect(_on_map_pressed.bind(index))
@@ -386,7 +387,7 @@ func _update_selection(animate: bool = true) -> void:
 		fade.tween_property(_preview, "modulate:a", 1.0, 0.16)
 	_map_counter.text = "%02d / %02d" % [_map_index + 1, MAPS.size()]
 	if _selection_marker and _map_index < _cards.size():
-		_selection_marker.position = Vector2(_cards[_map_index].position.x + 100.0, 240.0)
+		_selection_marker.position = Vector2(_cards[_map_index].position.x + 72.5, 240.0)
 	for index in range(_cards.size()):
 		var selected := index == _map_index
 		var unlocked := _is_unlocked(MAPS[index].id)

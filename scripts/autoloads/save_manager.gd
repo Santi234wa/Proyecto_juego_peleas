@@ -85,6 +85,8 @@ func load_game() -> void:
 		"progress", "unlocked_maps", ["valle_del_fin", "torneo", "dimension_ecos", "valley_of_end", "tournament"]
 	))
 
+	GameData.unlock_map("observatorio")
+
 	# --- Historia Tradicional ---
 	GameData.story_battle_index = cfg.get_value("story", "battle_index", 0)
 

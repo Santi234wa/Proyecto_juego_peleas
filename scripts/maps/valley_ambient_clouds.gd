@@ -5,7 +5,7 @@
 class_name ValleyAmbientClouds
 extends Node2D
 
-@export var scroll_speed: float = 6.5
+@export var scroll_speed: float = 13.0
 @export var cloud_opacity: float = 0.22
 
 var _offset_x: float = 0.0
@@ -15,24 +15,21 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func _process(delta: float) -> void:
-	_offset_x = fposmod(_offset_x + scroll_speed * delta, 1152.0)
+	_offset_x += scroll_speed * delta
 	queue_redraw()
 
 func _draw() -> void:
 	# 4 formaciones de cirros estilizados a distintas alturas en la franja del cielo
-	_draw_sunset_cloud(_offset_x, 34.0, 165.0, 13.0, 0.95)
-	_draw_sunset_cloud(_offset_x - 1152.0, 34.0, 165.0, 13.0, 0.95)
+	_cloud_pair(0, 34, 165, 13, 0.65)
+	_cloud_pair(560, 66, 215, 17, 0.85)
+	_cloud_pair(270, 96, 185, 14, 1.15)
+	_cloud_pair(840, 128, 140, 11, 1.45)
 
-	_draw_sunset_cloud(fposmod(_offset_x + 560.0, 1152.0), 66.0, 215.0, 17.0, 1.15)
-	_draw_sunset_cloud(fposmod(_offset_x + 560.0, 1152.0) - 1152.0, 66.0, 215.0, 17.0, 1.15)
+func _cloud_pair(offset: float, y: float, width: float, height: float, rate: float) -> void:
+	var x := fposmod(_offset_x * rate + offset + width, 1152 + width * 2) - width
+	_draw_sunset_cloud(x, y, width, height)
 
-	_draw_sunset_cloud(fposmod(_offset_x + 270.0, 1152.0), 96.0, 185.0, 14.0, 1.0)
-	_draw_sunset_cloud(fposmod(_offset_x + 270.0, 1152.0) - 1152.0, 96.0, 185.0, 14.0, 1.0)
-
-	_draw_sunset_cloud(fposmod(_offset_x + 840.0, 1152.0), 128.0, 140.0, 11.0, 0.85)
-	_draw_sunset_cloud(fposmod(_offset_x + 840.0, 1152.0) - 1152.0, 128.0, 140.0, 11.0, 0.85)
-
-func _draw_sunset_cloud(cx: float, cy: float, w: float, h: float, speed_mult: float) -> void:
+func _draw_sunset_cloud(cx: float, cy: float, w: float, h: float) -> void:
 	# Gradiente dinámico de color según posición horizontal frente al atardecer
 	var t_x: float = clampf(cx / 1152.0, 0.0, 1.0)
 

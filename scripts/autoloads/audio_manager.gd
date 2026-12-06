@@ -25,6 +25,7 @@ const STORY_CALM_THEME := "res://Sonidos/883551__josefpres__piano-loops-217-efec
 const STAGE_THEMES := {
 	"torneo": "res://Sonidos/Dragon_Ball_OST_-_Mezase_Tenka-ichi_(mp3.pm).mp3",
 	"valle_del_fin": "res://Sonidos/Dragon_Ball_Ost_-_Jiren_Theme_Song_(mp3.pm).mp3",
+	"observatorio": "res://Sonidos/883388__cat-fox_alex__ethereal-music-loop-test-125bpm.mp3",
 	"dimension_ecos": "res://Sonidos/883388__cat-fox_alex__ethereal-music-loop-test-125bpm.mp3",
 	"story_stage": "res://Sonidos/883388__cat-fox_alex__ethereal-music-loop-test-125bpm.mp3",
 }

@@ -7,6 +7,20 @@ uniform float strength = 0.7;
 uniform float ripple_amplitude = 2.0;
 uniform float mist_opacity = 0.035;
 uniform bool waterfall = false;
+uniform float reflection_amount : hint_range(0.0, 1.0) = 0.42;
+
+// A ray bounces off a rippled surface and intersects a vertical backdrop
+// at depth zero. Coordinates in that plane map to the painted scenery.
+vec3 reflected_scenery(sampler2D scenery, vec2 pixel_size, vec2 p, float time) {
+	float depth = max(p.y - 600.0, 0.0) * 2.5;
+	vec2 wave = vec2(sin(p.x * 0.035 + floor(p.y * 0.45) + time * 2.1),
+		cos(floor(p.y * 0.32) - time * 1.7));
+	vec3 normal = normalize(vec3(wave.x * 0.07, 1.0, wave.y * 0.065));
+	vec3 ray = reflect(normalize(vec3(0.0, -0.65, -1.0)), normal);
+	float distance_to_backdrop = depth / max(-ray.z, 0.01);
+	vec2 hit = vec2(p.x, 596.0) + vec2(ray.x, -ray.y) * distance_to_backdrop;
+	return texture(scenery, (floor(hit) + 0.5) * pixel_size).rgb;
+}
 
 void fragment() {
 	vec2 p = UV / TEXTURE_PIXEL_SIZE;
@@ -34,7 +48,28 @@ void fragment() {
 		float reflection = smoothstep(0.48, 0.85, max(original.r, original.b));
 		light = sin(p.x * 0.04 + floor(p.y / 3.0) * 2.0 - clock * 1.2) * 0.025 * reflection * edge;
 	}
-	vec4 water = texture(TEXTURE, UV + round(offset) * TEXTURE_PIXEL_SIZE);
+	// Two overlapping passes transport the painted highlights continuously.
+	float cycle = fract(clock * (waterfall ? 1.25 : 0.45));
+	float second = fract(cycle + 0.5);
+	vec2 travel = waterfall ? vec2(0.0, 21.0) : vec2(17.0, 1.5);
+	vec2 p1 = p + round((offset - travel * strength * cycle) * edge);
+	vec2 p2 = p + round((offset - travel * strength * second) * edge);
+	if (waterfall) {
+		p1.y = clamp(p1.y, 699.0, 748.0);
+		p2.y = clamp(p2.y, 699.0, 748.0);
+	}
+	vec4 water = mix(texture(TEXTURE, p1 * TEXTURE_PIXEL_SIZE),
+		texture(TEXTURE, p2 * TEXTURE_PIXEL_SIZE), abs(2.0 * cycle - 1.0));
+	if (!waterfall) {
+		if (reflection_amount > 0.0) {
+			// Preserve the brightest hand-painted streaks on top of the reflection.
+			float weight = reflection_amount * strength * (1.0 - smoothstep(0.52, 0.92, water.r));
+			water.rgb = mix(water.rgb, reflected_scenery(TEXTURE, TEXTURE_PIXEL_SIZE, p, clock), weight);
+		}
+		float crest = sin(p.x * 0.08 + floor(p.y * 0.4) * 2.3 - clock * 3.0);
+		float glint = smoothstep(0.78, 0.99, crest) * smoothstep(0.44, 0.82, original.r);
+		water.rgb += vec3(0.22, 0.14, 0.12) * glint * strength;
+	}
 	water.rgb += vec3(0.72, 0.65, 1.0) * light * strength;
 	water.rgb = mix(water.rgb, vec3(0.65, 0.64, 0.86), mist * strength);
 	COLOR = vec4(mix(original.rgb, water.rgb, edge), original.a);

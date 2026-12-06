@@ -21,6 +21,7 @@ const _MAP_SCENE_MAP: Dictionary = {
 	"valley_of_end":  "res://scenes/maps/valle_del_fin.tscn",
 	"torneo":         "res://scenes/maps/torneo.tscn",
 	"tournament":     "res://scenes/maps/torneo.tscn",
+	"observatorio": "res://scenes/maps/observatorio.tscn",
 	"dimension_ecos": "res://scenes/maps/dimension_ecos.tscn",
 	"test_map":       "res://scenes/maps/test_map.tscn",
 }

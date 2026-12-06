@@ -20,6 +20,11 @@ func _ready() -> void:
 			var plane := preload("res://scripts/maps/fighter_ground_plane.gd").new()
 			add_child(plane)
 			move_child(plane, player1.get_index())
+			if get_node_or_null("Background") is Sprite2D:
+				var weather := preload("res://scripts/maps/stage_weather.gd").new()
+				weather.name = "StageWeather"
+				add_child(weather)
+				move_child(weather, plane.get_index())
 		for fighter: CharacterBase in [player1, player2]:
 			if GameData.next_round_ki.has(fighter.player_id):
 				fighter.current_energy = clampf(GameData.next_round_ki[fighter.player_id], 0, fighter.data.max_energy)

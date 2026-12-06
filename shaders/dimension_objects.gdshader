@@ -62,36 +62,52 @@ void fragment() {
 	// El soporte, pedestal y libros (Y >= 540) permanecen 100% estáticos.
 	// =========================================================================
 	if (kind == 0) {
-		vec2 center = vec2(206.0, 489.0);
-		vec2 v = p - center;
-		float r = length(v);
-		float r_outer = 52.0;
-		float r_inner = 43.0;
-
-		if (r <= r_outer && p.y < 540.0) {
-			// Factor de rotación: 1.0 en anillos internos, 0.0 en el anillo exterior fijo
-			float rot_factor = clamp((r_outer - r) / (r_outer - r_inner), 0.0, 1.0);
-			rot_factor = smoothstep(0.0, 1.0, rot_factor);
-
-			float angle = t * astrolabe_rot_speed * rot_factor;
-			float cos_a = cos(angle);
-			float sin_a = sin(angle);
-			vec2 rot_v = vec2(v.x * cos_a - v.y * sin_a, v.x * sin_a + v.y * cos_a);
-			vec2 sample_p = floor(center + rot_v + vec2(0.5));
-
-			vec4 col = texture(TEXTURE, sample_p * TEXTURE_PIXEL_SIZE);
-
-			// Destello especular dorado que recorre los anillos giratorios
-			if (is_astrolabe_gold(col)) {
-				float glint_angle = atan(v.y, v.x) + t * 2.0;
-				float glint = pow(max(cos(glint_angle), 0.0), 8.0) * 0.22 * rot_factor;
-				col.rgb = clamp(col.rgb + vec3(glint * 1.2, glint * 1.0, glint * 0.4), 0.0, 1.0);
+		// The fixed brass rim frames a moving cage. Project two circles in 3D,
+		// then depth-sort their bands against the central spindle.
+		vec2 v = floor(p) + 0.5 - vec2(211.0, 489.0);
+		vec2 dial = v / vec2(46.0, 42.0);
+		float rim = length(dial);
+		vec3 col = original.rgb;
+		if (rim < 1.0) {
+			float spin = t * astrolabe_rot_speed;
+			// Stationary enamel backing covers only the old painted inner bands.
+			vec3 enamel = mix(vec3(0.13, 0.085, 0.20), vec3(0.29, 0.21, 0.39),
+				clamp(0.52 + dot(dial, vec2(0.39, -0.28)), 0.0, 1.0));
+			bool metal = original.r > original.b * 1.06 && original.r > original.g * 1.09;
+			col = metal ? enamel : original.rgb;
+			float depth = -100.0;
+			float hub = length(v);
+			if (hub < 8.0) {
+				depth = sqrt(max(0.0, 64.0 - hub * hub));
+				col = mix(vec3(0.35, 0.17, 0.08), vec3(0.99, 0.77, 0.38),
+					clamp((depth - v.y - v.x * 0.5) / 14.0, 0.0, 1.0));
 			}
-
-			COLOR = col;
-		} else {
-			COLOR = original;
+			for (int i = 0; i < 2; i++) {
+				float tilt = i == 0 ? 0.52 : -0.69;
+				float turn = spin + float(i) * 1.5708;
+				float radius = 40.0 - 5.0 * float(i);
+				// A projected ring's normal defines both its ellipse and its depth.
+				vec3 n = vec3(cos(tilt)*sin(turn), sin(tilt), cos(tilt)*cos(turn));
+				vec2 axis = normalize(vec2(-n.y, n.x));
+				vec2 minor = vec2(-axis.y, axis.x);
+				vec2 q = vec2(dot(v, axis), dot(v, minor));
+				float ratio = max(abs(n.z), 0.018);
+				float edge = length(vec2(q.x, q.y / ratio));
+				float grad = length(vec2(q.x, q.y / (ratio * ratio))) / max(edge, 0.01);
+				float dist = abs(edge - radius) / max(grad, 1.0);
+				if (dist < 2.4 && length(v) < radius + 2.4) {
+					float z = -dot(n.xy, v) / (n.z >= 0.0 ? ratio : -ratio);
+					if (z > depth) {
+						depth = z;
+						float lit = clamp(0.55 - dot(v / radius, vec2(0.32, 0.46)) + z * 0.008, 0.0, 1.0);
+						col = dist > 1.45 ? vec3(0.32,0.16,0.08) :
+							mix(vec3(0.62,0.32,0.12), vec3(1.0,0.85,0.51), lit);
+					}
+				}
+			}
+			col = mix(col, original.rgb, smoothstep(0.96, 1.0, rim));
 		}
+		COLOR = vec4(col, original.a);
 	}
 	// =========================================================================
 	// KIND 1 & 2: BANDERAS ROJAS (Left & Right Banners)
@@ -102,7 +118,7 @@ void fragment() {
 		float banner_h = 265.0;
 
 		// Solo mover si cae dentro de la tela y por debajo del asta
-		if (p.y >= y_top && is_banner_cloth(original)) {
+		if (p.y >= y_top && is_banner_cloth(original) && (kind != 1 || distance(p, vec2(206.0, 489.0)) > 57.0)) {
 			float h_norm = clamp((p.y - y_top) / banner_h, 0.0, 1.0);
 			float weight = pow(h_norm, 1.5); // Anclaje progresivo al asta
 
@@ -128,7 +144,7 @@ void fragment() {
 
 			COLOR = col;
 		} else {
-			COLOR = original;
+			COLOR = vec4(original.rgb, 0.0);
 		}
 	}
 	// =========================================================================

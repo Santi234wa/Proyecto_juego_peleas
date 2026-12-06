@@ -29,11 +29,17 @@ void fragment() {
 		float discharge = pow(max(sin(clock * 0.73), 0.0), 48.0);
 		gain = (pulse * 0.12 + flow * 0.07 + discharge * 0.08) * violet;
 		gain += core * pulse * 0.018;
+		vec2 radial = p - vec2(910.0, 215.0);
+		float twist = atan(radial.y, radial.x + 0.001) * 3.0 + radius * 0.067;
+		float filament = pow(0.5 + 0.5 * cos(twist + clock * 1.9), 5.0);
+		float envelope = smoothstep(8.0, 28.0, radius) * (1.0 - smoothstep(68.0, 100.0, radius));
+		source.rgb += vec3(0.24, 0.11, 0.34) * filament * envelope * strength;
 	} else if (kind == 1) {
 		float travelling = sin(p.x * 0.035 + p.y * 0.028 - clock * 1.2 + phase);
 		gain = (pulse * 0.09 + travelling * 0.07) * violet;
 	} else {
-		gain = pulse * 0.07 * violet;
+		float ripple = pow(0.5 + 0.5 * cos(length(p - vec2(910.0, 215.0)) * 0.075 - clock * 2.9), 4.0);
+		gain = (pulse * 0.08 + ripple * 0.38) * violet;
 	}
 	COLOR = vec4(clamp(source.rgb + vec3(0.82, 0.42, 1.0) * gain * strength * mask_weight, 0.0, 1.0), source.a);
 }

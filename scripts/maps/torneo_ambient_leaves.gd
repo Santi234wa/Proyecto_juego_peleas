@@ -7,8 +7,8 @@ extends Node2D
 @export var max_leaves: int = 4
 @export var wind_direction: Vector2 = Vector2(1.0, 0.32)
 @export var base_speed: float = 55.0
-@export var spawn_interval_min: float = 2.2
-@export var spawn_interval_max: float = 4.5
+@export var spawn_interval_min: float = 1.3
+@export var spawn_interval_max: float = 2.8
 
 class LeafItem:
 	var pos: Vector2 = Vector2.ZERO
@@ -23,6 +23,7 @@ class LeafItem:
 	var size: float = 4.0
 
 var _leaves: Array[LeafItem] = []
+var wind_clock := 0.0
 var _spawn_timer: float = 1.0
 
 func _ready() -> void:
@@ -32,6 +33,8 @@ func _ready() -> void:
 	_spawn_timer = randf_range(1.0, 2.5)
 
 func _process(delta: float) -> void:
+	wind_clock += delta
+	var gust := 1.0 + 1.1 * pow(maxf(0.0, sin(wind_clock * 0.85)), 3.0)
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		_spawn_timer = randf_range(spawn_interval_min, spawn_interval_max)
@@ -46,7 +49,7 @@ func _process(delta: float) -> void:
 
 		# Oscilación sinusoidal de balanceo en el aire
 		var sway: float = sin(leaf.life * 3.5 + leaf.sway_phase) * 18.0
-		leaf.pos.x += (leaf.vel.x + sway * 0.4) * delta
+		leaf.pos.x += (leaf.vel.x * gust + sway * 0.4) * delta
 		leaf.pos.y += (leaf.vel.y + abs(sway) * 0.2) * delta
 
 		# Fade in suave al nacer, fade out al final
