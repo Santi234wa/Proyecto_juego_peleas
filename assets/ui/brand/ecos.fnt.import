@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://765lq4qx4ecx"
+path="res://.godot/imported/ecos.fnt-9be55e151f114a69c7b723e8535fc8c3.fontdata"
+
+[deps]
+
+source_file="res://assets/ui/brand/ecos.fnt"
+dest_files=["res://.godot/imported/ecos.fnt-9be55e151f114a69c7b723e8535fc8c3.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

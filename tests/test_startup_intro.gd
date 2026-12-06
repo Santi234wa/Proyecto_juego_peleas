@@ -37,7 +37,7 @@ func run() -> void:
 	var start=Time.get_ticks_msec()
 	await wait(24.8)
 	check(not is_instance_valid(intro),"Full opening frees its scene")
-	check(current_scene.scene_file_path=="res://scenes/ui/main_menu.tscn","Full opening reaches main menu")
+	check(current_scene.scene_file_path=="res://scenes/ui/profiles.tscn","Full opening reaches profiles")
 	check(Time.get_ticks_msec()-start>=23500,"Full timeline plays at real duration")
 	if DisplayServer.get_name()!="headless":
 		await wait(0.45)
@@ -57,12 +57,11 @@ func run() -> void:
 		intro.finish()
 		await wait(0.7)
 		check(not is_instance_valid(intro),"Skip phase %.1f cleans intro"%phase)
-		check(current_scene.scene_file_path=="res://scenes/ui/main_menu.tscn","Skip phase %.1f reaches menu"%phase)
+		check(current_scene.scene_file_path=="res://scenes/ui/profiles.tscn","Skip phase %.1f reaches profiles"%phase)
 		check(current_scene.is_processing_input() and current_scene.is_processing_unhandled_input(),"Menu input restored")
-		var index: int=current_scene._current_index
-		current_scene._navigate_vertical(1)
-		check(current_scene._current_index!=index,"Menu navigates after skip")
-		check(root.get_child_count()==7,"Only six autoloads and one menu remain")
+		current_scene.create_form()
+		check(current_scene.column.get_node_or_null("PlayerName") is LineEdit,"Profile creation available after skip")
+		check(root.get_child_count()==8,"Seven autoloads and one profile screen remain")
 		current_scene.free()
 	intro=spawn_intro()
 	for dimensions in [Vector2i(960,540),Vector2i(1920,1080),Vector2i(1024,768)]:

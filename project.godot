@@ -23,11 +23,16 @@ CharacterFactory="*res://scripts/autoloads/character_factory.gd"
 InputManager="*res://scripts/autoloads/input_manager.gd"
 StoryManager="*res://scripts/story/story_manager.gd"
 AudioManager="*res://scripts/autoloads/audio_manager.gd"
+Profiles="*res://scripts/autoloads/profiles.gd"
 
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom_font="res://assets/ui/brand/game_text.tres"
 
 [input]
 

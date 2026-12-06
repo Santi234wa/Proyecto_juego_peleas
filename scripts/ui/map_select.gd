@@ -53,12 +53,7 @@ func _ready() -> void:
 	_update_selection(false)
 
 func _load_pixel_font() -> Font:
-	for path in ["res://assets/fonts/PixelifySans-Regular.ttf", "res://assets/fonts/PressStart2P-Regular.ttf"]:
-		if ResourceLoader.exists(path):
-			var loaded := load(path) as Font
-			if loaded:
-				return loaded
-	return ThemeDB.fallback_font
+	return preload("res://assets/ui/brand/game_text.tres")
 
 func _build_ui() -> void:
 	_canvas = Control.new()
@@ -117,7 +112,7 @@ func _build_ui() -> void:
 	masthead.add_child(title_plate)
 	var logo := Sprite2D.new()
 	logo.name = "DragonBallEcosLogo"
-	logo.texture = load("res://assets/ui/menu/logo_dragon_ball_ecos.png") as Texture2D if ResourceLoader.exists("res://assets/ui/menu/logo_dragon_ball_ecos.png") else null
+	logo.texture = load("res://assets/ui/brand/ecos.png") as Texture2D if ResourceLoader.exists("res://assets/ui/brand/ecos.png") else null
 	logo.centered = true
 	logo.position = Vector2(55, 26)
 	logo.scale = Vector2(0.054, 0.054)
@@ -131,6 +126,8 @@ func _build_ui() -> void:
 	headline.position = Vector2(122, 17)
 	headline.size = Vector2(432, 30)
 	masthead.add_child(headline)
+	headline.add_theme_font_override("font", preload("res://assets/ui/brand/ecos.fnt"))
+	headline.add_theme_color_override("font_color", Color.WHITE)
 	var badge := Panel.new()
 	badge.position = Vector2(594, 0)
 	badge.size = Vector2(86, 51)
@@ -465,7 +462,16 @@ func _return_to_characters() -> void:
 
 func _play_ui_sound(path: String) -> void:
 	var audio := get_node_or_null("/root/AudioManager")
-	if audio and audio.has_method("play_ui") and ResourceLoader.exists(path):
+	if not audio:
+		return
+	if audio.has_method("play_ui_cue"):
+		if path.contains("back"):
+			audio.play_ui_cue("back")
+		elif path.contains("select"):
+			audio.play_ui_cue("start")
+		else:
+			audio.play_ui_cue("move")
+	elif audio.has_method("play_ui") and ResourceLoader.exists(path):
 		audio.play_ui(path, -7.0)
 
 func _rescale_canvas() -> void:

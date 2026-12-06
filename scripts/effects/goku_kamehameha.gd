@@ -3,19 +3,18 @@
 ## Se desplaza horizontalmente con chispas de Ki e impacta en Hurtbox enemigas.
 ## Aplica daño calibrado (20.0 base, potenciado en Super Saiyajin), knockback y explosión.
 class_name GokuKamehameha
-extends Area2D
+extends "res://scripts/effects/special_projectile.gd"
 
-signal exploded()
+const Impact = preload("res://scripts/effects/ki_impact.gd")
+
 
 @export var speed: float = 520.0
 @export var damage: float = 24.0
 @export var lifetime: float = 2.4
 @export var knockback_force: Vector2 = Vector2(130.0, -25.0)
 
-var owner_character: CharacterBase = null
 var direction: Vector2 = Vector2.RIGHT
 var _elapsed: float = 0.0
-var _has_hit: bool = false
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _trail: CPUParticles2D = get_node_or_null("KiTrail")
@@ -23,10 +22,7 @@ var _has_hit: bool = false
 func _ready() -> void:
 	if owner_character and owner_character.data and owner_character.data.damage_special > 0.0:
 		damage = owner_character.data.damage_special
-	monitoring = true
-	monitorable = false
-	collision_layer = 2   # Capa de Hitbox
-	collision_mask = 16   # Detecta Hurtbox (capa 5 = 16)
+	configure_contact()
 
 	if not area_entered.is_connected(_on_area_entered):
 		area_entered.connect(_on_area_entered)
@@ -46,7 +42,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _on_area_entered(area: Area2D) -> void:
-	if _has_hit:
+	if _has_hit or clash_with(area):
 		return
 	if not area.is_in_group("hurtbox"):
 		return
@@ -71,7 +67,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if owner_character and owner_character.data:
 		owner_character.gain_energy(owner_character.data.energy_on_hit_dealt * 0.5)
 
-	preload("res://scripts/effects/ki_impact.gd").spawn(self, Color(0.25, 0.65, 1.0))
+	Impact.spawn(self, Impact.Style.BEAM, direction.x)
 	emit_signal("exploded")
 	queue_free()
 

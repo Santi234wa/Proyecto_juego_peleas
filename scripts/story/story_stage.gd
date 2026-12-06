@@ -89,8 +89,19 @@ var _audio_type: AudioStreamPlayer = null
 # Ciclo de Vida
 # ---------------------------------------------------------------------------
 
+var manga: Control
+var prologue_bg: Control
+var result_card: Control
+
 func _ready() -> void:
+	manga = preload("res://scripts/story/manga_dialogue.gd").new()
+	ui_layer.add_child(manga)
+	manga.hide()
+	result_card = preload("res://scripts/story/story_result_card.gd").new()
+	complete_layer.add_child(result_card)
+	result_card.hide()
 	_setup_audio()
+	_rebuild_prologue_art()
 	_initialize_story_context()
 	_spawn_fighters()
 	_setup_combat_hud()
@@ -142,7 +153,7 @@ func _spawn_fighters() -> void:
 	if goku_instance:
 		goku_instance.player_id = 1
 		var goku_offset: float = 25.0 * goku_instance.scale.y
-		goku_instance.position = Vector2(160, floor_y - goku_offset)
+		goku_instance.position = Vector2(260, floor_y - goku_offset)
 		fighters_container.add_child(goku_instance)
 
 	# 2. Instanciar Dummy (P2)
@@ -153,13 +164,18 @@ func _spawn_fighters() -> void:
 		if dummy_scene:
 			dummy_instance = dummy_scene.instantiate()
 	if dummy_instance:
+		dummy_instance.set_script(preload("res://scripts/story/unstable_echo.gd"))
 		dummy_instance.player_id = 2
 		var dummy_offset: float = 64.0 * dummy_instance.scale.y
-		dummy_instance.position = Vector2(430, floor_y - dummy_offset)
+		dummy_instance.position = Vector2(892, floor_y - dummy_offset)
 		# Inicialmente oculto durante los primeros compases de la intro
 		dummy_instance.visible = false
 		dummy_instance.set_physics_process(false)
 		fighters_container.add_child(dummy_instance)
+		dummy_instance.set_physics_process(false)
+		dummy_instance.set_process_unhandled_input(false)
+		dummy_instance.opponent = goku_instance
+		goku_instance.opponent = dummy_instance
 
 	# Bloquear control de Goku durante la cinemática
 	_set_fighter_input_enabled(false)
@@ -169,6 +185,7 @@ func _set_fighter_input_enabled(enabled: bool) -> void:
 		goku_instance.set_process_unhandled_input(enabled)
 		if not enabled:
 			goku_instance.velocity = Vector2.ZERO
+		goku_instance.set_physics_process(enabled)
 
 # ---------------------------------------------------------------------------
 # Configuración del HUD de Combate
@@ -251,6 +268,9 @@ func _start_combat_phase() -> void:
 
 	# Mostrar HUD con fundido suave
 	combat_hud.visible = true
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_music") and am.STAGE_THEMES.has("story_stage"):
+		am.play_music(am.STAGE_THEMES["story_stage"], 0.45, -13.5)
 	combat_hud.offset = Vector2(0, -30)
 	var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(combat_hud, "offset", Vector2.ZERO, 0.4)
@@ -265,7 +285,25 @@ func _start_combat_phase() -> void:
 
 func _on_story_match_finished(won: bool, _chapter: StoryChapter) -> void:
 	if not won:
-		print("[StoryStage] Derrota en capítulo 1. Preparando reintento...")
+		_set_fighter_input_enabled(false)
+		if dummy_instance: dummy_instance.set_physics_process(false)
+		combat_hud.hide()
+		complete_layer.visible = true
+		if complete_banner: complete_banner.hide()
+		result_card.clear_actions()
+		result_card.configure(
+			"ECOS · CAPÍTULO 1 — DERROTA",
+			"UN NUEVO INTENTO",
+			"El Eco Inestable ha interrumpido tu sincronización en la grieta.",
+			"Consejo: observa su golpe frontal y contraataca cuando baje la guardia.",
+			"goku",
+			false
+		)
+		result_card.add_action_button("Reintentar capítulo", StoryManager.open_current_chapter, true)
+		result_card.add_action_button("Capítulos", _go_to_chapter_select)
+		result_card.add_action_button("Menú principal", _go_to_main_menu)
+		result_card.show()
+		result_card.animate_in()
 		return
 
 	if current_phase == StagePhase.VICTORY_CINEMATIC or current_phase == StagePhase.CHAPTER_COMPLETE:
@@ -276,14 +314,18 @@ func _on_story_match_finished(won: bool, _chapter: StoryChapter) -> void:
 
 	# Desactivar controles y ocultar HUD
 	_set_fighter_input_enabled(false)
+	if dummy_instance: dummy_instance.set_physics_process(false)
 	var tw_hud := create_tween()
 	tw_hud.tween_property(combat_hud, "offset:y", -60.0, 0.4)
 	tw_hud.tween_callback(func(): combat_hud.visible = false)
 
-	# Interferencia que recorre el escenario y desactiva al Dummy
+	# Interferencia que recorre el escenario mientras el Eco se disuelve
 	_trigger_dimensional_glitch(0.6)
-	if is_instance_valid(dummy_instance):
-		dummy_instance.modulate = Color(0.5, 0.5, 0.5, 0.8)
+	var am_win := get_node_or_null("/root/AudioManager")
+	if am_win and am_win.has_method("play_music"):
+		am_win.play_music(am_win.STORY_CALM_THEME, 0.7, -16.5)
+	if prologue_bg and prologue_bg.has_method("pulse_rift"):
+		prologue_bg.pulse_rift(1.2)
 
 	var sm = get_node_or_null("/root/StoryManager")
 	if sm and sm.current_chapter:
@@ -315,6 +357,7 @@ func _get_default_win_dialogue() -> Array[Dictionary]:
 # ---------------------------------------------------------------------------
 
 func _show_chapter_completed_screen() -> void:
+	if current_phase != StagePhase.VICTORY_CINEMATIC: return
 	current_phase = StagePhase.CHAPTER_COMPLETE
 	_hide_dialogue_box()
 
@@ -324,21 +367,45 @@ func _show_chapter_completed_screen() -> void:
 		sm.advance_chapter("chapter_02")
 		SaveManager.grant_reward("chapter_01",100)
 
-	# Fundido a negro y presentación de la tarjeta manga de victoria
-	black_overlay.visible = true
-	black_overlay.modulate.a = 0.0
+	# Fundido suave y presentación de tarjeta manga unificada
+	black_overlay.visible = false
 	complete_layer.visible = true
-	complete_banner.scale = Vector2(0.85, 0.85)
-	complete_banner.modulate.a = 0.0
-
-	var tw := create_tween()
-	tw.tween_property(black_overlay, "modulate:a", 0.85, 0.4)
-	tw.parallel().tween_property(complete_banner, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(complete_banner, "modulate:a", 1.0, 0.45)
-	tw.tween_callback(func():
-		if complete_btn:
-			complete_btn.grab_focus()
+	complete_title.text = "EL DESPERTAR · COMPLETADO"
+	if complete_banner:
+		complete_banner.hide()
+	result_card.clear_actions()
+	result_card.configure(
+		"ECOS · CAPÍTULO 1 — COMPLETADO",
+		"EL DESPERTAR",
+		"Goku ha superado al Eco Inestable y estabilizado la primera fisura del santuario.",
+		"Recompensa registrada · +100 monedas (una vez)   |   Desbloqueado: Capítulo 2 · Encuentro entre mundos",
+		"goku",
+		true
 	)
+	complete_btn = result_card.add_action_button("Siguiente capítulo  →", _on_continue_button_pressed, true)
+	result_card.add_action_button("Selector de capítulos", _go_to_chapter_select)
+	result_card.add_action_button("Menú principal", _go_to_main_menu)
+	result_card.show()
+	result_card.animate_in()
+	var am_done := get_node_or_null("/root/AudioManager")
+	if am_done and am_done.has_method("play_ui_cue"):
+		am_done.play_ui_cue("reward")
+
+func _go_to_chapter_select() -> void:
+	var tree := get_tree()
+	if not tree:
+		return
+	tree.paused = false
+	Engine.time_scale = 1.0
+	tree.change_scene_to_file.call_deferred("res://scenes/story/chapter_select.tscn")
+
+func _go_to_main_menu() -> void:
+	var tree := get_tree()
+	if not tree:
+		return
+	tree.paused = false
+	Engine.time_scale = 1.0
+	tree.change_scene_to_file.call_deferred("res://scenes/ui/main_menu.tscn")
 
 func _on_continue_button_pressed() -> void:
 	StoryManager.open_current_chapter()
@@ -348,7 +415,8 @@ func _on_continue_button_pressed() -> void:
 # ---------------------------------------------------------------------------
 
 func _show_dialogue_box() -> void:
-	dialogue_box.visible = true
+	manga.show()
+	dialogue_box.visible = false
 	dialogue_box.position.y = 30.0
 	dialogue_box.modulate.a = 0.0
 	var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -356,6 +424,7 @@ func _show_dialogue_box() -> void:
 	tw.parallel().tween_property(dialogue_box, "modulate:a", 1.0, 0.25)
 
 func _hide_dialogue_box() -> void:
+	manga.hide()
 	if _arrow_tween:
 		_arrow_tween.kill()
 	var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -390,6 +459,9 @@ func _display_current_dialogue() -> void:
 		portrait_glitch.visible = true
 
 	# Efecto de escritura progresiva
+	manga.present(speaker,text,"ECOS · CAPÍTULO 1\nEl despertar")
+	dialogue_label = manga.text_label
+	arrow_indicator = manga.hint
 	dialogue_label.text = text
 	dialogue_label.visible_characters = 0
 	arrow_indicator.visible = false
@@ -415,6 +487,9 @@ func _show_blinking_arrow() -> void:
 	_arrow_tween.tween_property(arrow_indicator, "modulate:a", 1.0, 0.4)
 
 func _advance_dialogue() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_ui_cue"):
+		am.play_ui_cue("dialogue_next")
 	if _is_typing:
 		# Revelar todo el texto de inmediato
 		if _type_tween:
@@ -427,6 +502,9 @@ func _advance_dialogue() -> void:
 		_display_current_dialogue()
 
 func _skip_cinematic() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_ui_cue"):
+		am.play_ui_cue("start")
 	print("[StoryStage] ⏩ Escena saltada por el jugador.")
 	if current_phase == StagePhase.INTRO_CINEMATIC:
 		_start_combat_phase()
@@ -446,17 +524,46 @@ func _on_dialogue_sequence_finished() -> void:
 
 func _handle_narrative_event(event_id: String) -> void:
 	match event_id:
+		"fade_in_valley":
+			if is_instance_valid(camera):
+				camera.position = Vector2(560, 318)
+				var cam_tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				cam_tw.tween_property(camera, "position", Vector2(576, 324), 0.75)
 		"glitch_interference":
 			_trigger_dimensional_glitch(0.35)
+			var am_g := get_node_or_null("/root/AudioManager")
+			if am_g and am_g.has_method("play_sfx_cue"):
+				am_g.play_sfx_cue("glitch")
+			if prologue_bg and prologue_bg.has_method("pulse_rift"):
+				prologue_bg.pulse_rift(1.1)
+			if is_instance_valid(camera):
+				camera.offset = Vector2(6.0, -3.0)
+				var shake_tw := create_tween()
+				shake_tw.tween_property(camera, "offset", Vector2(-4.0, 2.0), 0.06)
+				shake_tw.tween_property(camera, "offset", Vector2.ZERO, 0.14)
 		"spawn_dummy":
-			_trigger_dimensional_glitch(0.4)
+			_trigger_dimensional_glitch(0.45)
+			var am_s := get_node_or_null("/root/AudioManager")
+			if am_s and am_s.has_method("play_sfx_cue"):
+				am_s.play_sfx_cue("rift")
+			if prologue_bg and prologue_bg.has_method("pulse_rift"):
+				prologue_bg.pulse_rift(1.4)
 			if is_instance_valid(dummy_instance):
 				dummy_instance.visible = true
-				dummy_instance.modulate = Color(2.0, 2.0, 2.0) # Flash de aparición
-				var tw := create_tween()
-				tw.tween_property(dummy_instance, "modulate", Color(1, 1, 1), 0.3)
+				dummy_instance.modulate = Color(1.9, 1.2, 2.5, 0.0)
+				var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				tw.parallel().tween_property(dummy_instance, "modulate", Color(1, 1, 1, 1), 0.38)
+			if is_instance_valid(camera):
+				var pan_tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				pan_tw.tween_property(camera, "position:x", 596.0, 0.35)
+				pan_tw.tween_property(camera, "position:x", 576.0, 0.45)
 		"open_rift_stadium":
 			_open_dimensional_rift()
+			var am_r := get_node_or_null("/root/AudioManager")
+			if am_r and am_r.has_method("play_sfx_cue"):
+				am_r.play_sfx_cue("rift")
+			if prologue_bg and prologue_bg.has_method("pulse_rift"):
+				prologue_bg.pulse_rift(1.35)
 
 func _trigger_dimensional_glitch(duration: float) -> void:
 	glitch_overlay.visible = true
@@ -491,14 +598,33 @@ func _animate_goku_crossing_rift() -> void:
 # ---------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo(): return
 	if current_phase == StagePhase.INTRO_CINEMATIC or current_phase == StagePhase.VICTORY_CINEMATIC:
 		if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and not event.echo and (event.keycode in [KEY_SPACE, KEY_ENTER, KEY_F, KEY_J])):
 			get_viewport().set_input_as_handled()
-			_advance_dialogue()
+			if manga.visible: _advance_dialogue()
 		elif event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
 			get_viewport().set_input_as_handled()
 			_skip_cinematic()
 	elif current_phase == StagePhase.CHAPTER_COMPLETE:
 		if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ENTER]):
-			get_viewport().set_input_as_handled()
-			_on_continue_button_pressed()
+			var vp := get_viewport()
+			var focused := vp.gui_get_focus_owner() if vp else null
+			if focused is Button and result_card and result_card.actions.is_ancestor_of(focused):
+				return
+			if vp:
+				vp.set_input_as_handled()
+			if result_card and result_card.has_method("focus_default_action"):
+				result_card.focus_default_action()
+
+func _rebuild_prologue_art() -> void:
+	for child in background_canvas.get_children():
+		if child is CanvasItem: child.hide()
+	ground.get_node("GroundVisual").hide()
+	ground.get_node("GroundSub").hide()
+	ground.position = Vector2(576, 487)
+	camera.position = Vector2(576, 324)
+	dimensional_rift.position = Vector2(850, 446)
+	prologue_bg = preload("res://scripts/story/prologue_parallax.gd").new()
+	prologue_bg.camera_ref = camera
+	background_canvas.add_child(prologue_bg)

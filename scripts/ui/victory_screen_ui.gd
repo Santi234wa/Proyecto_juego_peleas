@@ -43,6 +43,9 @@ func setup_victory(winner_key: String) -> void:
 		return
 	_has_setup = true
 	_winner_key = winner_key
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_ui_cue"):
+		am.play_ui_cue("reward")
 	_freeze_combatants()
 	_build_ui()
 
@@ -82,7 +85,7 @@ func _build_ui() -> void:
 	overlay.add_child(_panel)
 
 	_panel.modulate.a = 0.0
-	var header_tag := _label("DRAGON BALL: ECOS  •  RESULTADO FINAL", 10, PAPER)
+	var header_tag := _label("ECOS  •  RESULTADO FINAL", 10, PAPER)
 	header_tag.position = Vector2(235, 7)
 	header_tag.size = Vector2(330, 17)
 	header_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -97,6 +100,8 @@ func _build_ui() -> void:
 	_victory_title.pivot_offset = _victory_title.size * 0.5
 	_victory_title.scale = Vector2(0.86, 0.86)
 	_panel.add_child(_victory_title)
+	_victory_title.add_theme_font_override("font", preload("res://assets/ui/brand/ecos.fnt"))
+	_victory_title.add_theme_color_override("font_color", Color.WHITE)
 
 	var winner_id := _get_winner_character_id(game_data)
 	var loser_key := "player2" if _winner_key == "player1" else "player1"
@@ -301,16 +306,16 @@ func _build_buttons() -> void:
 	_btn_rematch.name = "RematchButton"
 	_btn_rematch.pressed.connect(_on_rematch_pressed)
 	_button_group.add_child(_btn_rematch)
-	_btn_characters = _create_styled_button("PERSONAJES", ORANGE, false, Vector2(295, 478), Vector2(210, 42))
+	_btn_characters = _create_styled_button("PERSONAJES", ORANGE, false, Vector2(295, 478), Vector2(210, 42), "back")
 	_btn_characters.name = "CharacterSelectButton"
 	_btn_characters.pressed.connect(_on_character_select_pressed)
 	_button_group.add_child(_btn_characters)
-	_btn_menu = _create_styled_button("MENÚ PRINCIPAL", Color("67d8f4"), false, Vector2(551, 478), Vector2(210, 42))
+	_btn_menu = _create_styled_button("MENÚ PRINCIPAL", Color("67d8f4"), false, Vector2(551, 478), Vector2(210, 42), "back")
 	_btn_menu.name = "MenuButton"
 	_btn_menu.pressed.connect(_on_menu_pressed)
 	_button_group.add_child(_btn_menu)
 
-func _create_styled_button(button_text: String, accent: Color, primary: bool, at: Vector2, dimensions: Vector2) -> Button:
+func _create_styled_button(button_text: String, accent: Color, primary: bool, at: Vector2, dimensions: Vector2, press_cue: String = "confirm") -> Button:
 	var button := Button.new()
 	button.text = button_text
 	button.position = at
@@ -327,10 +332,22 @@ func _create_styled_button(button_text: String, accent: Color, primary: bool, at
 	button.add_theme_stylebox_override("pressed", empty)
 	button.add_theme_stylebox_override("focus", empty)
 	var graphic := _add_angular_button_graphic(button.position, button.size, accent, primary)
-	button.mouse_entered.connect(func(): graphic.color = accent if primary else Color("3a2f55"))
+	button.mouse_entered.connect(func():
+		graphic.color = accent if primary else Color("3a2f55")
+		var am := get_node_or_null("/root/AudioManager")
+		if am and am.has_method("play_ui_cue"):
+			am.play_ui_cue("move"))
 	button.mouse_exited.connect(func(): graphic.color = YELLOW if primary else Color("261a37"))
-	button.focus_entered.connect(func(): graphic.color = YELLOW.lightened(0.12) if primary else accent)
+	button.focus_entered.connect(func():
+		graphic.color = YELLOW.lightened(0.12) if primary else accent
+		var am := get_node_or_null("/root/AudioManager")
+		if am and am.has_method("play_ui_cue") and button.is_visible_in_tree():
+			am.play_ui_cue("move"))
 	button.focus_exited.connect(func(): graphic.color = YELLOW if primary else Color("261a37"))
+	button.pressed.connect(func():
+		var am := get_node_or_null("/root/AudioManager")
+		if am and am.has_method("play_ui_cue"):
+			am.play_ui_cue(press_cue))
 	return button
 
 func _add_angular_button_graphic(at: Vector2, dimensions: Vector2, accent: Color, primary: bool) -> Polygon2D:

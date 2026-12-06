@@ -34,7 +34,7 @@ func _draw_effect() -> void:
 	var label_pos:=center+Vector2(-91,-70-age*25)
 	label_pos.x=clampf(label_pos.x,8,maxf(8,get_viewport().get_visible_rect().size.x-190))
 	visual.draw_style_box(_style(fade),Rect2(label_pos+Vector2(-6,-22),Vector2(192,33)))
-	visual.draw_string(ThemeDB.fallback_font,label_pos,caption,HORIZONTAL_ALIGNMENT_CENTER,180,16,tint)
+	visual.draw_string(preload("res://assets/ui/brand/game_text.tres"),label_pos,caption,HORIZONTAL_ALIGNMENT_CENTER,180,16,tint)
 
 func _style(alpha: float) -> StyleBoxFlat:
 	var style:=StyleBoxFlat.new()

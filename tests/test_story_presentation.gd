@@ -14,12 +14,12 @@ func run() -> void:
 		for child in stage.get_children():
 			if child.get_script()==load("res://scripts/story/chapter_presentation.gd"): presentation=child
 		assert(presentation and paused)
-		while presentation.panel.visible: presentation._next_line()
+		while presentation.manga.visible: presentation._next_line()
 		assert(not paused)
 		presentation._result(false,story.current_chapter)
 		while presentation.cursor<presentation.lines.size(): presentation._next_line()
 		presentation._next_line()
-		assert(paused and presentation.actions.get_child_count()==2)
+		assert(paused and presentation.actions.get_child_count()==3)
 		presentation.handled=false
 		presentation._result(true,story.current_chapter)
 		while presentation.cursor<presentation.lines.size(): presentation._next_line()

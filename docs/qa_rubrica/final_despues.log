@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+[StoryManager] 📖 Capítulo 6 cargado: 'El último Eco'
+[StoryManager] ⚔️ Combate preparado:
+  Modo: STORY
+  P1: Goku
+  P2 (IA): Eco de Goku
+  Dificultad IA: 2
+  Mapa: dimension_ecos
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Difícil (2)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Eco de Goku (Modo IA: SÍ)
+PASS Latest route ending_b determines displayed ending
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[StoryManager] 📖 Capítulo 6 cargado: 'El último Eco'
+[StoryManager] ⚔️ Combate preparado:
+  Modo: STORY
+  P1: Goku
+  P2 (IA): Eco de Goku
+  Dificultad IA: 2
+  Mapa: dimension_ecos
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Difícil (2)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Eco de Goku (Modo IA: SÍ)
+PASS Latest route ending_a determines displayed ending
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+ENDING_ROUTE failures=0

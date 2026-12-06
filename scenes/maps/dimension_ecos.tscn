@@ -15,6 +15,7 @@ size = Vector2(40, 700)
 
 [node name="DimensionEcos" type="Node2D" unique_id=2102933951]
 script = ExtResource("1_stage")
+fighter_light = Color(0.96, 0.93, 1, 1)
 p1_spawn_pos = Vector2(260, 480)
 p2_spawn_pos = Vector2(892, 480)
 

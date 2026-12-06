@@ -1,0 +1,72 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[goku] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Goku P1] Attack → Hurt
+[goku] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[goku] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Goku P1] Attack → Hurt
+[goku] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[goku] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Goku P1] Attack → Hurt
+[goku] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[goku] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Goku P1] Attack → Hurt
+[goku] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+[Naruto P2] Idle → Attack
+[Naruto P2] Attack → Idle
+[Naruto P2] Idle → Attack
+[naruto] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Naruto P2] Attack → Hurt
+[naruto] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+[Naruto P2] Idle → Attack
+[Naruto P2] Attack → Idle
+[Naruto P2] Idle → Attack
+[naruto] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Naruto P2] Attack → Hurt
+[naruto] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+[Madara P2] 🥋 Combo Paso 1: punch_1 (Daño: 10.0)
+[Madara P2] Idle → Attack
+[Madara P2] 🥋 Combo Paso 2: punch_2 (Daño: 11.5)
+[Madara P2] 🥋 Combo Paso 3: kick (Daño: 16.5)
+[Madara P2] Attack → Idle
+[Madara P2] 🥋 Combo Paso 1: punch_1 (Daño: 10.0)
+[Madara P2] Idle → Attack
+[madara] ⚡ Ki: +6.0 | Total Ki: 6.0/100.0
+[Madara P2] Attack → Hurt
+[madara] ⚡ Ki: +6.0 | Total Ki: 12.0/100.0
+[Madara P2] 🥋 Combo Paso 1: punch_1 (Daño: 10.0)
+[Madara P2] Idle → Attack
+[Madara P2] 🥋 Combo Paso 2: punch_2 (Daño: 11.5)
+[Madara P2] 🥋 Combo Paso 3: kick (Daño: 16.5)
+[Madara P2] Attack → Idle
+[Madara P2] 🥋 Combo Paso 1: punch_1 (Daño: 10.0)
+[Madara P2] Idle → Attack
+[madara] ⚡ Ki: +6.0 | Total Ki: 6.0/100.0
+[Madara P2] Attack → Hurt
+[madara] ⚡ Ki: +6.0 | Total Ki: 12.0/100.0
+[Vegetto P1] Idle → Attack
+[Vegetto P1] Attack → Idle
+[Vegetto P1] Idle → Attack
+[Vegetto] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Vegetto P1] Attack → Hurt
+[Vegetto] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+[Vegetto P1] Idle → Attack
+[Vegetto P1] Attack → Idle
+[Vegetto P1] Idle → Attack
+[Vegetto] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Vegetto P1] Attack → Hurt
+[Vegetto] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+COMBO_FLOW failures=0

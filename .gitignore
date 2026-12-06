@@ -5,3 +5,11 @@
 # Local test runs and temporary editor profiles
 /.codex-temp-appdata/
 /tools/*.log
+
+# Local profile databases and backups
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.pre-sqlite.bak
+/addons/godot-sqlite/bin/~*.TMP

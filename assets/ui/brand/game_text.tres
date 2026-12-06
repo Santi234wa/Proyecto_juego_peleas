@@ -1,0 +1,10 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/ui/brand/text.fnt" id="1"]
+
+[sub_resource type="SystemFont" id="Symbols"]
+font_names = PackedStringArray("Segoe UI Symbol", "Segoe UI", "DejaVu Sans")
+
+[resource]
+base_font = ExtResource("1")
+fallbacks = Array[Font]([SubResource("Symbols")])

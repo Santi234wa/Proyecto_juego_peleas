@@ -37,7 +37,7 @@ func _draw() -> void:
 	var slant := 12.0 if is_back_button else 14.0
 	var p := polygon()
 	var active := not disabled and (is_hovered() or has_focus())
-	var font_to_use: Font = custom_font if custom_font else ThemeDB.fallback_font
+	var font_to_use: Font = custom_font if custom_font else preload("res://assets/ui/brand/game_text.tres")
 
 	# Sombra proyectada manga
 	var shadow := PackedVector2Array()

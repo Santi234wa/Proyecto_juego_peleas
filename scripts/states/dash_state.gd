@@ -16,12 +16,12 @@ func enter() -> void:
 	var rival = character.get_opponent()
 	if is_instance_valid(rival):
 		character.set_facing(rival.global_position.x >= character.global_position.x)
-	var run_animation := "ssj_run" if character.is_transformed else "run"
-	character.play_animation(run_animation if character._animated_sprite and character._animated_sprite.sprite_frames.has_animation(run_animation) else "walk")
+	character.play_ground_movement_animation()
 	_sprite = character.get_node_or_null("AnimatedSprite2D")
 	if _sprite:
 		_previous_speed = _sprite.speed_scale
-		_sprite.speed_scale = 1.6
+		var moving_forward: bool = (_direction > 0.0) == character.is_facing_right
+		_sprite.speed_scale = _previous_speed * (1.6 if moving_forward else -1.6)
 	character.velocity.x = _direction * _speed
 
 func physics_update(delta: float) -> void:

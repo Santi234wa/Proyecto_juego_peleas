@@ -1,0 +1,7 @@
+{
+  "scripts/story/story_manager.gd": "f2fa806f5c8032bbbcf7cd2f1d052288881f7a6e61b1b66fb8fef0a71630866e",
+  "scripts/story/chapter_presentation.gd": "62888224341c45f4601766417fa6da456f9a1143e3d71f03dbc79818c628c47f",
+  "tests/test_ending_route.gd": "5683e42cb5b305e66d9fb3def7d44996f6f9098ce51ed66f2b0ba5475100990b",
+  "tests/test_qa_performance.gd": "6dbf6668433ad0b78f7d9d0a6e0b510a4d29ac64c1197a1b84d7d233a3b093ce",
+  "tools/validar_rubrica.py": "65524831f13cc3925b8880d3d0a2b1b9522ba11b377debed88f333defc53dc44"
+}

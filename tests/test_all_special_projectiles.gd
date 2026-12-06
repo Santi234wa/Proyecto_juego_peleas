@@ -19,6 +19,7 @@ func _ready() -> void:
 	_test_madara_fireball()
 	_test_vegetto_ki_blast()
 	_test_character_special_activation()
+	await _test_projectile_clash()
 
 	print("\n=======================================================")
 	print("RESUMEN DE PRUEBAS DE ATAQUES ESPECIALES:")
@@ -193,3 +194,29 @@ func _test_character_special_activation() -> void:
 	naruto.queue_free()
 	madara.queue_free()
 	vegetto.queue_free()
+
+func _test_projectile_clash() -> void:
+	var left_owner := CharacterBase.new()
+	var right_owner := CharacterBase.new()
+	var left := preload("res://scenes/effects/goku_kamehameha.tscn").instantiate() as SpecialProjectile
+	var right := preload("res://scenes/effects/madara_fireball.tscn").instantiate() as SpecialProjectile
+	left.owner_character = left_owner
+	right.owner_character = left_owner
+	left.position = Vector2(120, 300)
+	right.position = Vector2(340, 300)
+	right.set("direction", Vector2.LEFT)
+	add_child(left)
+	add_child(right)
+	_assert(not left.clash_with(right), "Dos proyectiles del mismo luchador se conservan")
+	right.owner_character = right_owner
+	var explosions := [0]
+	left.exploded.connect(func(): explosions[0] += 1)
+	right.exploded.connect(func(): explosions[0] += 1)
+	for i in 24:
+		await get_tree().physics_frame
+	_assert(explosions[0] == 2 and not is_instance_valid(left) and not is_instance_valid(right),
+		"Dos proyectiles rivales se anulan al cruzarse y cada uno termina una vez")
+	left_owner.free()
+	right_owner.free()
+	# Esperar la cola audible del choque antes de cerrar el proceso de prueba.
+	await get_tree().create_timer(0.45).timeout

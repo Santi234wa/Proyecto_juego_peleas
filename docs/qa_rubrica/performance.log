@@ -1,0 +1,186 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.4502 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+[Naruto P2] Idle → Walk
+[Naruto P2] Walk → Attack
+[Player1] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 10.0/100.0
+[Goku P1] Hurt → Idle
+[Player1] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 20.0/100.0
+[Player1] ⚡ Ki: +5.0 | Total Ki: 15.0/100.0
+[Player2] ⚡ Ki: +10.0 | Total Ki: 30.0/100.0
+[Naruto P2] Attack → Idle
+[Naruto P2] Idle → Special
+[Goku P1] Hurt → Idle
+[Player1] ⚡ Ki: +5.0 | Total Ki: 20.0/100.0
+[Goku P1] Idle → Hurt
+[Naruto P2] Special → Idle
+[Naruto P2] Idle → Walk
+[Goku P1] Hurt → Idle
+[Naruto P2] Walk → Attack
+[Goku P1] Idle → Attack
+[Player1] ⚡ Ki: +5.0 | Total Ki: 25.0/100.0
+[Goku P1] Attack → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 20.0/100.0
+[Goku P1] Hurt → Idle
+[Player1] ⚡ Ki: +5.0 | Total Ki: 30.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 30.0/100.0
+[Goku P1] Hurt → Idle
+[Player1] ⚡ Ki: +5.0 | Total Ki: 35.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 40.0/100.0
+[Naruto P2] Attack → Idle
+[Naruto P2] Idle → Special
+[Goku P1] Hurt → Idle
+[Goku P1] Idle → Attack
+[Player1] ⚡ Ki: +5.0 | Total Ki: 40.0/100.0
+[Goku P1] Attack → Hurt
+[Naruto P2] Special → Idle
+[Naruto P2] Idle → Walk
+[Goku P1] Hurt → Idle
+[Goku P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 25.0/100.0
+[Naruto P2] Walk → Hurt
+[Player1] ⚡ Ki: +10.0 | Total Ki: 50.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Naruto P2] Hurt → Idle
+[Naruto P2] Idle → Blocking
+[Player2] ⚡ Ki: +5.0 | Total Ki: 30.0/100.0
+[Player1] ⚡ Ki: +10.0 | Total Ki: 60.0/100.0
+[Goku P1] Attack → Idle
+[Naruto P2] Blocking → Idle
+[Goku P1] Idle → Attack
+[Naruto P2] Idle → Blocking
+[Player2] ⚡ Ki: +5.0 | Total Ki: 35.0/100.0
+[Player1] ⚡ Ki: +10.0 | Total Ki: 70.0/100.0
+[Goku P1] Attack → Idle
+[Naruto P2] Blocking → Idle
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+[Naruto P2] Idle → Walk
+[Naruto P2] Walk → Attack
+[Player1] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 10.0/100.0
+[Player1] ⚡ Ki: +5.0 | Total Ki: 10.0/100.0
+[Player2] ⚡ Ki: +10.0 | Total Ki: 20.0/100.0
+[Goku P1] Hurt → Idle
+[Player1] ⚡ Ki: +5.0 | Total Ki: 15.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 30.0/100.0
+[Naruto P2] Attack → Idle
+[Naruto P2] Idle → Walk
+[Goku P1] Hurt → Idle
+[Naruto P2] Walk → Attack
+[Player1] ⚡ Ki: +5.0 | Total Ki: 20.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 40.0/100.0
+[Goku P1] Hurt → Idle
+[Player1] ⚡ Ki: +5.0 | Total Ki: 25.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 50.0/100.0
+[Naruto P2] Attack → Idle
+[Player2] ⚡ begin_transform(): Iniciando secuencia de transformación en Modo Sabio...
+[Naruto P2] Idle → Transforming
+[Goku P1] Hurt → Idle
+[Goku P1] Idle → Attack
+[Player1] ⚡ Ki: +10.0 | Total Ki: 35.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Player1] ⚡ Ki: +10.0 | Total Ki: 45.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Player1] ⚡ Ki: +10.0 | Total Ki: 55.0/100.0
+[Player2] 🔥 finish_transform(): ¡Modo Sabio activado! Buffs listos (Daño x1.45, Vel x1.40). Drenando 7.5 Ki/s...
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Naruto P2] Transforming → Hurt
+[Player1] ⚡ Ki: +10.0 | Total Ki: 65.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Naruto P2] Hurt → Idle
+[Naruto P2] Idle → Hurt
+[Player1] ⚡ Ki: +10.0 | Total Ki: 75.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+[Naruto P2] Idle → Walk
+[Naruto P2] Walk → Attack
+[Player1] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 10.0/100.0
+[Naruto P2] Attack → Idle
+[Naruto P2] Idle → Walk
+[Goku P1] Hurt → Idle
+[Naruto P2] Walk → Idle
+[Goku P1] Idle → Attack
+[Naruto P2] Idle → Blocking
+[Player2] ⚡ Ki: +5.0 | Total Ki: 15.0/100.0
+[Player1] ⚡ Ki: +10.0 | Total Ki: 15.0/100.0
+[Goku P1] Attack → Idle
+[Naruto P2] Blocking → Idle
+[Goku P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 20.0/100.0
+[Naruto P2] Idle → Hurt
+[Player1] ⚡ Ki: +10.0 | Total Ki: 25.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Naruto P2] Hurt → Idle
+[Naruto P2] Idle → Blocking
+[Player2] ⚡ Ki: +5.0 | Total Ki: 25.0/100.0
+[Player1] ⚡ Ki: +10.0 | Total Ki: 35.0/100.0
+[Goku P1] Attack → Idle
+[Naruto P2] Blocking → Idle
+[Goku P1] Idle → Attack
+[Naruto P2] Idle → Blocking
+[Player2] ⚡ Ki: +5.0 | Total Ki: 30.0/100.0
+[Player1] ⚡ Ki: +10.0 | Total Ki: 45.0/100.0
+[Goku P1] Attack → Idle
+[Naruto P2] Blocking → Idle
+[Goku P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 35.0/100.0
+[Naruto P2] Idle → Hurt
+[Player1] ⚡ Ki: +10.0 | Total Ki: 55.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Naruto P2] Hurt → Idle
+[Naruto P2] Idle → Blocking
+[Player2] ⚡ Ki: +5.0 | Total Ki: 40.0/100.0
+[Player1] ⚡ Ki: +10.0 | Total Ki: 65.0/100.0
+[Goku P1] Attack → Idle
+[Naruto P2] Blocking → Idle
+[Naruto P2] Idle → Attack
+[Goku P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 45.0/100.0
+[Naruto P2] Attack → Hurt
+[Player1] ⚡ Ki: +10.0 | Total Ki: 75.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Naruto P2] Hurt → Idle
+[Player2] ⚡ begin_transform(): Iniciando secuencia de transformación en Modo Sabio...
+[Naruto P2] Idle → Transforming
+[Player1] ⚡ Ki: +10.0 | Total Ki: 85.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Player1] ⚡ Ki: +10.0 | Total Ki: 95.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Player1] ⚡ Ki: +10.0 | Total Ki: 100.0/100.0
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+PERFORMANCE_CAPTURE saved

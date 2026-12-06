@@ -1,0 +1,144 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Goku (Modo IA: NO)
+[Goku P2] Idle → Attack
+PASS goku startup safe
+PASS goku missed attack enters recovery
+[Goku P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Goku P2] Attack → Hurt
+[Player1] ⚡ Ki: +14.0 | Total Ki: 14.0/100.0
+PASS goku single Ki reward
+PASS goku regular damage
+[Goku P1] Attack → Idle
+[Goku P2] Hurt → Attack
+PASS goku subsequent attack starts clean
+[Player1] ⚡ Ki: +5.0 | Total Ki: 19.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 15.0/100.0
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+PASS goku connected attack is safe from punish bonus
+[Goku P2] Attack → Idle
+PASS goku connected attack is safe from punish bonus
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: NO)
+[Naruto P2] Idle → Attack
+PASS naruto startup safe
+PASS naruto missed attack enters recovery
+[Goku P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Naruto P2] Attack → Hurt
+[Player1] ⚡ Ki: +14.0 | Total Ki: 14.0/100.0
+PASS naruto single Ki reward
+PASS naruto regular damage
+[Goku P1] Attack → Idle
+[Naruto P2] Hurt → Attack
+PASS naruto subsequent attack starts clean
+[Player1] ⚡ Ki: +5.0 | Total Ki: 19.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +10.0 | Total Ki: 15.0/100.0
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+PASS naruto connected attack is safe from punish bonus
+[Naruto P2] Attack → Idle
+PASS naruto connected attack is safe from punish bonus
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Madara (Modo IA: NO)
+[Madara P2] 🥋 Combo Paso 1: punch_1 (Daño: 10.0)
+[Madara P2] Idle → Attack
+PASS madara startup safe
+PASS madara missed attack enters recovery
+[Goku P1] Idle → Attack
+[Player2] ⚡ Ki: +6.0 | Total Ki: 6.0/100.0
+[Madara P2] Attack → Hurt
+[Player1] ⚡ Ki: +14.0 | Total Ki: 14.0/100.0
+PASS madara single Ki reward
+PASS madara regular damage
+[Goku P1] Attack → Idle
+[Madara P2] 🥋 Combo Paso 1: punch_1 (Daño: 10.0)
+[Madara P2] Hurt → Attack
+PASS madara subsequent attack starts clean
+[Player1] ⚡ Ki: +5.0 | Total Ki: 19.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +14.0 | Total Ki: 20.0/100.0
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+PASS madara connected attack is safe from punish bonus
+[Madara P2] Attack → Idle
+PASS madara connected attack is safe from punish bonus
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Vegetto (Modo IA: NO)
+[Vegetto P2] Idle → Attack
+PASS vegetto startup safe
+PASS vegetto missed attack enters recovery
+[Goku P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Vegetto P2] Attack → Hurt
+[Player1] ⚡ Ki: +14.0 | Total Ki: 14.0/100.0
+PASS vegetto single Ki reward
+PASS vegetto regular damage
+[Goku P1] Attack → Idle
+[Vegetto P2] Hurt → Attack
+PASS vegetto subsequent attack starts clean
+[Player1] ⚡ Ki: +5.0 | Total Ki: 19.0/100.0
+[Goku P1] Idle → Hurt
+[Player2] ⚡ Ki: +12.0 | Total Ki: 17.0/100.0
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+PASS vegetto connected attack is safe from punish bonus
+[Vegetto P2] Attack → Idle
+PASS vegetto connected attack is safe from punish bonus
+PUNISH failures=0

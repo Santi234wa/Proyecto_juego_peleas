@@ -67,7 +67,7 @@ func physics_update(delta: float) -> void:
 				var push_values := [28.0, 36.0, 185.0]
 				var push_y := -42.0 if step_index == 2 else 0.0
 				_hitbox.knockback_vector = Vector2(facing_dir * push_values[step_index], push_y)
-				_hitbox.activate(character.get_effective_damage(base_damage))
+				_hitbox.activate(character.get_effective_damage(base_damage), base_animations[combo_step] == "kick")
 		elif _hitbox:
 			_hitbox.check_overlaps()
 	elif _elapsed >= _active_end and _hitbox_was_active:

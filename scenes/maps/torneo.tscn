@@ -13,6 +13,7 @@ size = Vector2(40, 700)
 
 [node name="Torneo" type="Node2D" unique_id=1494676879]
 script = ExtResource("1_stage")
+fighter_light = Color(1, 0.98, 0.94, 1)
 p1_spawn_pos = Vector2(260, 480)
 p2_spawn_pos = Vector2(892, 480)
 

@@ -39,6 +39,8 @@ var _p2_dots: Array[ColorRect] = []
 var _warning_tween: Tween = null
 
 func _ready() -> void:
+	if Profiles.testing and Profiles.can_admin():
+		round_time = Profiles.test_seconds
 	_time_remaining = round_time
 	_build_ui()
 	_update_round_info()

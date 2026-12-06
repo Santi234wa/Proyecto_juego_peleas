@@ -1,0 +1,48 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+PASS Durability follows fighter data
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Attack
+[Goku P1] Attack → Idle
+PASS Observed melee changes rival profile
+[Player1] ⚡ Ki: +36.0 | Total Ki: 36.0/100.0
+[Player2] ⚡ Ki: +68.0 | Total Ki: 68.0/100.0
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+PASS Loser and winner keep separate Ki
+PASS Learning survives round reload
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+PASS Fresh match resets both meters
+PASS Completed match and habits loaded from save
+PASS Next opponent reacts faster
+PASS Changing tactics updates the prediction
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: NO)
+[InputManager] 🤖 Control por IA para Jugador 1: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+PASS Training stays isolated
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO

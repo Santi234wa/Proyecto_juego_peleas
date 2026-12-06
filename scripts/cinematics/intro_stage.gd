@@ -133,7 +133,7 @@ func _load_assets() -> void:
 
 	_tex_shenlong = load("res://assets/ui/intro/shenlong_pixel.png")
 	_tex_climax = load("res://assets/ui/intro/climax_beam_struggle.png")
-	_tex_logo = load("res://assets/ui/menu/logo_dragon_ball_ecos.png")
+	_tex_logo = load("res://assets/ui/brand/ecos.png")
 
 func _populate_extra_animations(char_id: String, frames: SpriteFrames) -> void:
 	var defs: Dictionary = ATTACK_IMPORT.ANIMATIONS.get(char_id, {}).duplicate()
@@ -423,12 +423,7 @@ func _add_localized_patch(parent: Node2D, tex: Texture2D, outline: PackedVector2
 	parent.add_child(patch)
 
 func _load_game_font() -> Font:
-	for path in ["res://assets/fonts/PixelifySans-Regular.ttf", "res://assets/fonts/PressStart2P-Regular.ttf"]:
-		if ResourceLoader.exists(path):
-			var loaded := load(path) as Font
-			if loaded:
-				return loaded
-	return ThemeDB.fallback_font
+	return preload("res://assets/ui/brand/game_text.tres")
 
 func _create_panel_slot() -> Dictionary:
 	var holder := Node2D.new()
@@ -672,36 +667,54 @@ func _apply_clock() -> void:
 		var local := t - 3.80
 		var glide := _ease_out(clampf(local / 3.0, 0.0, 1.0))
 		_set_map_bg("valle_del_fin", lerpf(1.16, 1.06, glide), Vector2(lerpf(22.0, -24.0, glide), lerpf(-8.0, 6.0, glide)))
-		if local < 1.35:
-			_add_fighter("goku", "idle", Vector2(290.0 + glide * 24.0, FIGHT_GROUND_Y), local, false, FIGHTER_SCALE)
-			_add_fighter("naruto", "idle", Vector2(860.0 - glide * 24.0, FIGHT_GROUND_Y), local, true, FIGHTER_SCALE)
+		if local < 1.30:
+			_add_fighter("goku", "idle", Vector2(296.0 + glide * 28.0, FIGHT_GROUND_Y), local, false, FIGHTER_SCALE)
+			_add_fighter("naruto", "idle", Vector2(854.0 - glide * 28.0, FIGHT_GROUND_Y), local, true, FIGHTER_SCALE)
 			fx_white = maxf(0.0, 1.0 - local / 0.14) * 0.42
 			_vfx_state = {"mode": "valley_ambience", "t": local}
 		else:
-			var ct := local - 1.35
-			if ct < 0.28:
-				var dp := _ease_out(ct / 0.28)
-				_add_fighter("goku", "run", Vector2(lerpf(302.0, 488.0, dp), FIGHT_GROUND_Y), ct, false, FIGHTER_SCALE, Color.WHITE, 0.0, ORANGE, -1.0)
-				_add_fighter("naruto", "walk", Vector2(lerpf(848.0, 664.0, dp), FIGHT_GROUND_Y), ct, true, FIGHTER_SCALE, Color.WHITE, 0.0, CYAN, 1.0)
+			var ct := local - 1.30
+			if ct < 0.30:
+				var dp := _ease_out(ct / 0.30)
+				_add_fighter("goku", "run", Vector2(lerpf(316.0, 520.0, dp), FIGHT_GROUND_Y), ct, false, FIGHTER_SCALE, Color.WHITE, 0.0, ORANGE, -1.0)
+				_add_fighter("naruto", "walk", Vector2(lerpf(834.0, 624.0, dp), FIGHT_GROUND_Y), ct, true, FIGHTER_SCALE, Color.WHITE, 0.0, CYAN, 1.0)
 				fx_speed = 0.72
-			elif ct < 0.95:
-				var ht := ct - 0.28
-				var hp := _ease_out(ht / 0.67)
-				_add_fighter("goku", "punch_2", Vector2(lerpf(488.0, 504.0, hp), FIGHT_GROUND_Y - 8.0), 0.24 + ht * 0.5, false, FIGHTER_SCALE, Color.WHITE, 0.0, GOLD, -1.0)
-				_add_fighter("naruto", "punch_1", Vector2(lerpf(664.0, 648.0, hp), FIGHT_GROUND_Y - 8.0), 0.22 + ht * 0.5, true, FIGHTER_SCALE, Color.WHITE, 0.0, CYAN, 1.0)
-				fx_speed = 0.68
-				fx_impact_age = clampf(ht / 0.45, 0.0, 1.0)
+			elif ct < 0.96:
+				var ht := ct - 0.30
+				if ht < 0.34:
+					var hp := _ease_out(ht / 0.34)
+					var gx := lerpf(520.0, 528.0, hp)
+					var nx := lerpf(624.0, 622.0, hp)
+					var hit_tint := Color(1.35, 1.25, 1.15) if ht < 0.12 else Color.WHITE
+					_add_fighter("goku", "punch_2", Vector2(gx, FIGHT_GROUND_Y - 6.0), 0.22 + ht * 0.65, false, FIGHTER_SCALE, Color.WHITE, 0.0, GOLD, -1.0)
+					_add_fighter("naruto", "punch_1", Vector2(nx, FIGHT_GROUND_Y - 6.0), 0.20 + ht * 0.65, true, FIGHTER_SCALE, hit_tint, 0.0, CYAN, 1.0)
+					_vfx_state = {"mode": "hit_burst", "t": ht, "center": Vector2((gx + nx) * 0.5, FIGHT_GROUND_Y - 98.0), "c1": GOLD, "c2": CYAN}
+				else:
+					var rt := ht - 0.34
+					var rp := _ease_out(rt / 0.32)
+					var gx := lerpf(528.0, 542.0, rp)
+					var nx := lerpf(622.0, 642.0, rp)
+					var hit_tint := Color(1.40, 1.20, 1.15) if rt < 0.14 else Color.WHITE
+					_add_fighter("goku", "attack", Vector2(gx, FIGHT_GROUND_Y - 4.0), 0.12 + rt * 1.1, false, FIGHTER_SCALE, Color.WHITE, 0.0, ORANGE, -1.0)
+					_add_fighter("naruto", "jump", Vector2(nx, FIGHT_GROUND_Y), 0.05, true, FIGHTER_SCALE, hit_tint, 0.14 * rp, Color.WHITE, 1.0)
+					_vfx_state = {"mode": "hit_burst", "t": rt, "center": Vector2(nx - 24.0, FIGHT_GROUND_Y - 102.0), "c1": ORANGE, "c2": GOLD}
+				fx_speed = 0.72
+				fx_impact_age = clampf(fmod(ht, 0.34) / 0.32, 0.0, 1.0)
 				fx_impact_power = 1.25
-				_vfx_state = {"mode": "hit_burst", "t": ht, "center": Vector2(576.0, FIGHT_GROUND_Y - 96.0), "c1": GOLD, "c2": CYAN}
 			else:
-				var kt := ct - 0.95
-				var kp := _ease_out(kt / 0.70)
-				_add_fighter("goku", "kick", Vector2(lerpf(504.0, 550.0, kp), FIGHT_GROUND_Y), 0.16 + kt * 1.1, false, FIGHTER_SCALE, Color.WHITE, 0.0, ORANGE, -1.0)
-				_add_fighter("naruto", "jump", Vector2(lerpf(648.0, 825.0, kp), FIGHT_GROUND_Y - sin(kp * PI) * 72.0), kt, true, FIGHTER_SCALE, Color.WHITE, 0.14 * kp, Color.WHITE, -1.0)
-				fx_speed = 0.70
-				fx_impact_age = clampf(kt / 0.45, 0.0, 1.0)
-				fx_impact_power = 1.05
-				_vfx_state = {"mode": "hit_burst", "t": kt, "center": Vector2(600.0, FIGHT_GROUND_Y - 108.0), "c1": ORANGE, "c2": Color.WHITE}
+				var kt := ct - 0.96
+				var contact_p := clampf(kt / 0.16, 0.0, 1.0)
+				var launch_p := _ease_out(clampf((kt - 0.14) / 0.60, 0.0, 1.0))
+				var gx := lerpf(542.0, 566.0, _ease_out(clampf(kt / 0.24, 0.0, 1.0)))
+				var nx := lerpf(642.0, 662.0, contact_p) if kt < 0.14 else lerpf(662.0, 855.0, launch_p)
+				var ny := FIGHT_GROUND_Y - sin(launch_p * PI) * 78.0
+				var hit_tint := Color(1.45, 1.28, 1.15) if kt < 0.18 else Color.WHITE
+				_add_fighter("goku", "kick", Vector2(gx, FIGHT_GROUND_Y), 0.18 + kt * 1.05, false, FIGHTER_SCALE, Color.WHITE, 0.0, ORANGE, -1.0)
+				_add_fighter("naruto", "jump", Vector2(nx, ny), kt, true, FIGHTER_SCALE, hit_tint, 0.16 + 0.18 * launch_p, Color.WHITE, -1.0)
+				fx_speed = 0.74
+				fx_impact_age = clampf(kt / 0.42, 0.0, 1.0)
+				fx_impact_power = 1.15
+				_vfx_state = {"mode": "hit_burst", "t": kt, "center": Vector2(624.0, FIGHT_GROUND_Y - 102.0), "c1": ORANGE, "c2": Color.WHITE}
 
 	elif t < 9.80:
 		# =====================================================================
@@ -710,25 +723,50 @@ func _apply_clock() -> void:
 		var local := t - 6.80
 		var pan := _ease_in_out(clampf(local / 3.0, 0.0, 1.0))
 		_set_map_bg("torneo_artes_marciales", lerpf(1.12, 1.05, pan), Vector2(lerpf(-28.0, 26.0, pan), lerpf(-6.0, 4.0, pan)))
-		if local < 1.35:
-			# Vegetto blitzes across Torneo with crisp wind clouds & leaves
-			var vp := local / 1.35
-			_add_fighter("madara", "fireball", Vector2(280.0, FIGHT_GROUND_Y), local, false, FIGHTER_SCALE)
-			if local >= 0.30:
-				_add_fx("fireball", Vector2(lerpf(360.0, 960.0, _ease_out((local - 0.30) / 0.90)), FIGHT_GROUND_Y - 96.0), local * 15.0, Vector2(3.4, 3.4), false)
-			_add_fighter("vegetto", "jump" if local >= 0.35 else "run", Vector2(lerpf(950.0, 560.0, _ease_out(vp)), FIGHT_GROUND_Y - sin(vp * PI) * 165.0), local, true, FIGHTER_SCALE, Color.WHITE, -0.14, CYAN, 1.0)
-			fx_speed = 0.60
+		if local < 1.25:
+			# Vegetto leaps over Madara's fireball straight into close melee range
+			var vp := local / 1.25
+			_add_fighter("madara", "fireball", Vector2(290.0, FIGHT_GROUND_Y), local, false, FIGHTER_SCALE)
+			if local >= 0.28:
+				_add_fx("fireball", Vector2(lerpf(365.0, 960.0, _ease_out((local - 0.28) / 0.88)), FIGHT_GROUND_Y - 96.0), local * 15.0, Vector2(3.4, 3.4), false)
+			_add_fighter("vegetto", "jump" if local >= 0.25 else "run", Vector2(lerpf(930.0, 384.0, _ease_out(vp)), FIGHT_GROUND_Y - sin(vp * PI) * 168.0), local, true, FIGHTER_SCALE, Color.WHITE, -0.14, CYAN, 1.0)
+			fx_speed = 0.62
 			_vfx_state = {"mode": "torneo_wind", "t": local}
 		else:
-			var ct := local - 1.35
-			var cp := _ease_out(ct / 1.65)
-			_add_fighter("vegetto", "combo" if ct > 0.35 else "kick", Vector2(lerpf(560.0, 415.0, cp), FIGHT_GROUND_Y), ct * 1.2, true, FIGHTER_SCALE, Color.WHITE, 0.0, CYAN, 1.0)
-			_add_fighter("madara", "hurt" if ct < 0.85 else "idle", Vector2(lerpf(280.0, 190.0, cp), FIGHT_GROUND_Y), ct, false, FIGHTER_SCALE, Color.WHITE, -0.08 * cp if ct < 0.85 else 0.0)
-			fx_speed = 0.72
+			var ct := local - 1.25
+			if ct < 0.36:
+				var kp := _ease_out(ct / 0.36)
+				var vx := lerpf(384.0, 366.0, kp)
+				var mx := lerpf(290.0, 272.0, kp)
+				var hit_tint := Color(1.38, 1.26, 1.38) if ct < 0.16 else Color.WHITE
+				_add_fighter("vegetto", "kick", Vector2(vx, FIGHT_GROUND_Y), 0.14 + ct * 1.1, true, FIGHTER_SCALE, Color.WHITE, 0.0, CYAN, 1.0)
+				_add_fighter("madara", "hurt", Vector2(mx, FIGHT_GROUND_Y), ct * 1.1, false, FIGHTER_SCALE, hit_tint, -0.10 * kp)
+				fx_impact_age = clampf(ct / 0.36, 0.0, 1.0)
+				_vfx_state = {"mode": "hit_burst", "t": ct, "center": Vector2((vx + mx) * 0.5 - 6.0, FIGHT_GROUND_Y - 102.0), "c1": CYAN, "c2": GOLD}
+			elif ct < 1.22:
+				var bt := ct - 0.36
+				var bp := _ease_out(bt / 0.86)
+				var vx := lerpf(366.0, 318.0, bp)
+				var mx := lerpf(272.0, 224.0, bp)
+				var beat := fmod(bt, 0.28)
+				var hit_tint := Color(1.36, 1.24, 1.36) if beat < 0.09 else Color.WHITE
+				_add_fighter("vegetto", "combo", Vector2(vx, FIGHT_GROUND_Y), bt * 1.65, true, FIGHTER_SCALE, Color.WHITE, 0.0, CYAN, 1.0)
+				_add_fighter("madara", "hurt", Vector2(mx, FIGHT_GROUND_Y), bt * 1.4, false, FIGHTER_SCALE, hit_tint, -0.09 - 0.05 * sin(bt * 24.0))
+				fx_impact_age = clampf(beat / 0.28, 0.0, 1.0)
+				_vfx_state = {"mode": "hit_burst", "t": beat, "center": Vector2((vx + mx) * 0.5 - 4.0, FIGHT_GROUND_Y - 96.0), "c1": CYAN, "c2": Color.WHITE}
+			else:
+				var ft := ct - 1.22
+				var fp := _ease_out(ft / 0.53)
+				var vx := lerpf(318.0, 302.0, fp)
+				var mx := lerpf(224.0, 148.0, fp)
+				var hit_tint := Color(1.42, 1.28, 1.20) if ft < 0.14 else Color.WHITE
+				_add_fighter("vegetto", "punch_2", Vector2(vx, FIGHT_GROUND_Y), 0.14 + ft * 1.2, true, FIGHTER_SCALE, Color.WHITE, 0.0, GOLD, 1.0)
+				_add_fighter("madara", "hurt", Vector2(mx, FIGHT_GROUND_Y - sin(fp * PI) * 24.0), ft * 1.2, false, FIGHTER_SCALE, hit_tint, -0.22 * fp)
+				fx_impact_age = clampf(ft / 0.40, 0.0, 1.0)
+				_vfx_state = {"mode": "hit_burst", "t": ft, "center": Vector2(246.0, FIGHT_GROUND_Y - 98.0), "c1": GOLD, "c2": CYAN}
+			fx_speed = 0.76
 			fx_color = CYAN
-			fx_impact_age = clampf(ct / 0.50, 0.0, 1.0)
-			fx_impact_power = 1.20
-			_vfx_state = {"mode": "hit_burst", "t": ct, "center": Vector2(330.0, FIGHT_GROUND_Y - 96.0), "c1": CYAN, "c2": GOLD}
+			fx_impact_power = 1.25
 
 	elif t < 13.40:
 		# =====================================================================

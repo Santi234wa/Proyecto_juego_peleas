@@ -1,0 +1,74 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.4502 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+PASS Migración repetible
+PASS Respaldo exacto
+[StoryManager] Sincronizado desde SaveManager: Capítulo 3, Decisiones: 0, Finales: []
+SaveManager: Progreso cargado desde user://profiles/legacy.cfg. Monedas totales: 755 | Capítulo ECOS: 3
+[StoryManager] 📖 Capítulo 3 cargado: 'El hombre que recuerda'
+PASS Perfil migrado
+PASS Validación de nombre
+PASS Rechazar nombre numérico
+PASS Rechazar números mezclados con letras
+PASS Rechazar dígitos Unicode
+PASS Aceptar letras con tildes y espacios
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+SaveManager: Progreso cargado desde user://profiles/35ceba90bce4effab8ec31121e2e34b5.cfg. Monedas totales: 0 | Capítulo ECOS: 1
+[StoryManager] 📖 Capítulo 1 cargado: 'El despertar'
+PASS Crear perfil
+PASS Rechazar números al editar un perfil
+PASS Editar identidad del perfil
+SaveManager: Progreso de ECOS guardado en user://profiles/35ceba90bce4effab8ec31121e2e34b5.cfg (Capítulo 2).
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+SaveManager: Progreso cargado desde user://profiles/guest.cfg. Monedas totales: 0 | Capítulo ECOS: 1
+[StoryManager] 📖 Capítulo 1 cargado: 'El despertar'
+PASS Invitado independiente
+[StoryManager] Sincronizado desde SaveManager: Capítulo 2, Decisiones: 1, Finales: []
+SaveManager: Progreso cargado desde user://profiles/35ceba90bce4effab8ec31121e2e34b5.cfg. Monedas totales: 100 | Capítulo ECOS: 2
+[StoryManager] 📖 Capítulo 2 cargado: 'Encuentro entre mundos'
+PASS Monedas y compras separadas
+PASS Selección y narrativa
+PASS Preferencias y estadísticas
+PASS Rutas restringidas
+PASS Captura perfiles
+PASS Permiso de desarrollo explícito
+PASS Captura administracion
+PASS Panel en copia
+PASS Compra simulada
+PASS Respaldo y reinicio de IA de prueba
+PASS Prototipo separado
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+[Naruto P2] Idle → Walk
+[Naruto P2] Walk → Jump
+PASS Combate con balance temporal
+PASS Reloj de prueba en HUD
+[StoryManager] 📖 Capítulo cargado por ID: 'chapter_02' (Encuentro entre mundos)
+[StoryManager] ⚔️ Combate preparado:
+  Modo: STORY
+  P1: Goku
+  P2 (IA): Naruto
+  Dificultad IA: 1
+  Mapa: torneo
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+PASS Capítulo ejecutado en el laboratorio
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[StoryManager] Sincronizado desde SaveManager: Capítulo 2, Decisiones: 1, Finales: []
+SaveManager: Progreso cargado desde user://profiles/35ceba90bce4effab8ec31121e2e34b5.cfg. Monedas totales: 100 | Capítulo ECOS: 2
+[StoryManager] 📖 Capítulo 2 cargado: 'Encuentro entre mundos'
+PASS Perfil intacto tras pruebas
+PASS Original intacto
+PROFILE failures=0
+WARNING: 1 RID of type "Canvas" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

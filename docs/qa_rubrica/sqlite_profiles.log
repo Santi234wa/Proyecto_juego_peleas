@@ -1,0 +1,49 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+PASS Initialize profile directory
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+SaveManager: Progreso cargado desde user://profiles/db54ecf9212e3cc89a83605124dc0d7c.cfg. Monedas totales: 0 | Capítulo ECOS: 1
+[StoryManager] 📖 Capítulo 1 cargado: 'El despertar'
+PASS Create SQLite profile
+PASS Purchase
+PASS Unique chapter reward
+PASS Foreign keys
+PASS Database integrity
+PASS First writer commits
+PASS Stale writer rejected
+PASS Conflict preserves committed wallet
+ERROR:  --> SQL error: CHECK constraint failed: coins>=0
+   at: execute_statement (src\gdsqlite.cpp:374)
+   GDScript backtrace (most recent call first):
+       [0] query (res://scripts/storage/profile_database.gd:9)
+       [1] write_profile (res://scripts/storage/profile_database.gd:108)
+       [2] save (res://scripts/storage/profile_store.gd:42)
+       [3] run (res://tests/test_sqlite_profiles.gd:39)
+ERROR: SQLite: CHECK constraint failed: coins>=0
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] query (res://scripts/storage/profile_database.gd:10)
+       [1] write_profile (res://scripts/storage/profile_database.gd:108)
+       [2] save (res://scripts/storage/profile_store.gd:42)
+       [3] run (res://tests/test_sqlite_profiles.gd:39)
+PASS Constraint rolls back whole transaction
+PASS Legacy source preserved
+PASS Migration backup
+PASS Laboratory snapshot
+PASS Snapshot reads current database state
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+SaveManager: Progreso cargado desde user://profiles/db54ecf9212e3cc89a83605124dc0d7c.cfg. Monedas totales: 275 | Capítulo ECOS: 1
+[StoryManager] 📖 Capítulo 1 cargado: 'El despertar'
+PASS Laboratory preserves real SQLite wallet
+PASS Match stored with relation to profile
+PASS Coin audit matches balance
+PASS Relational unlock
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+SaveManager: Progreso cargado desde user://profiles/guest.cfg. Monedas totales: 0 | Capítulo ECOS: 1
+[StoryManager] 📖 Capítulo 1 cargado: 'El despertar'
+PASS Guest isolation
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+SaveManager: Progreso cargado desde user://profiles/db54ecf9212e3cc89a83605124dc0d7c.cfg. Monedas totales: 275 | Capítulo ECOS: 1
+[StoryManager] 📖 Capítulo 1 cargado: 'El despertar'
+SQLITE failures=0

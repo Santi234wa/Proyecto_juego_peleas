@@ -1,0 +1,4 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://tests/test_sqlite_admin.gd" id="1"]
+[node name="AdminTests" type="Node"]
+script = ExtResource("1")

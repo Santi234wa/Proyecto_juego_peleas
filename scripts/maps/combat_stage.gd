@@ -5,6 +5,7 @@
 class_name CombatStage
 extends Node2D
 
+@export var fighter_light: Color = Color.WHITE
 @export var p1_spawn_pos: Vector2 = Vector2(100.0, 27.0)
 @export var p2_spawn_pos: Vector2 = Vector2(720.0, 27.0)
 
@@ -15,6 +16,10 @@ func _ready() -> void:
 	_cleanup_stray_fighters()
 	_spawn_selected_fighters()
 	if player1 and player2:
+		if has_node("Ground/CollisionShape2D"):
+			var plane := preload("res://scripts/maps/fighter_ground_plane.gd").new()
+			add_child(plane)
+			move_child(plane, player1.get_index())
 		for fighter: CharacterBase in [player1, player2]:
 			if GameData.next_round_ki.has(fighter.player_id):
 				fighter.current_energy = clampf(GameData.next_round_ki[fighter.player_id], 0, fighter.data.max_energy)

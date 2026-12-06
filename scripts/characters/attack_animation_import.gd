@@ -5,6 +5,8 @@ extends Node
 
 const ANIMATIONS: Dictionary = {
 	"goku": {
+		"kamehameha": {"path": "kamehameha", "speed": 28.0},
+		"ssj_kamehameha": {"path": "ssj_kamehameha", "speed": 28.0},
 		"punch_2": {"path": "imported_animations/goku_punch_2", "speed": 12.0, "replace": true},
 		"kick": {"path": "imported_animations/goku_kick", "speed": 12.0},
 		"run": {"path": "imported_animations/goku_run", "speed": 10.0, "loop": true},

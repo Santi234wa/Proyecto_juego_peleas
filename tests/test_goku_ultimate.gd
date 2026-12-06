@@ -1,4 +1,4 @@
-uy extends SceneTree
+extends SceneTree
 
 var failures := 0
 func _initialize() -> void:
@@ -60,7 +60,7 @@ func run() -> void:
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png("user://goku_sheet_ultimate_preview.png")
 			u.physics_update(0.56)
-			check(is_equal_approx(n.current_health, 60), "Total damage remains 40")
+			check(is_equal_approx(n.current_health, n.data.max_health - 40.0), "Total damage remains 40")
 			check(not n.invulnerable and n.process_mode != Node.PROCESS_MODE_DISABLED, "Releases opponent")
 			check(g.state_machine.current_state.name == "Idle", "Returns control")
 			check(g.is_transformed == transformed, "Preserves original form")

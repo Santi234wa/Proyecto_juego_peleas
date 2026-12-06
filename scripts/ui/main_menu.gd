@@ -33,8 +33,6 @@ signal menu_exited()
 @export var local_map_scene_path: String = "res://scenes/maps/valle_del_fin.tscn"
 
 @export_group("Tipografía")
-@export var font_path: String = "res://assets/fonts/PixelifySans-Regular.ttf"
-@export var font_shear: float = 0.2 ## Inclinación para itálica manga
 
 @export_group("Personaje")
 @export var character_scale: Vector2 = Vector2(4.2, 4.2) ## Escala calibrada para no tapar la cara del banner
@@ -143,8 +141,9 @@ var _default_frames_cache: Dictionary = {}
 var _option_nodes: Array[Control] = []
 var _sfx_move: AudioStreamPlayer = null
 var _sfx_choose: AudioStreamPlayer = null
+var _sfx_back: AudioStreamPlayer = null
 var _sfx_error: AudioStreamPlayer = null
-var _italic_font: FontVariation = null
+const MENU_FONT := preload("res://assets/ui/brand/game_text.tres")
 var _mouse_has_moved: bool = false
 
 func _ready() -> void:
@@ -159,7 +158,7 @@ func _ready() -> void:
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_content)
 
-	_setup_italic_font()
+	Profiles.end_test()
 
 	# Construir las capas del menú principal
 	_build_layer_1_background()
@@ -170,6 +169,14 @@ func _ready() -> void:
 	_build_layer_6_story_submenu()
 	_build_layer_7_bottom_bar()
 	_setup_audio_players()
+	var profile_link := Button.new()
+	profile_link.text = "Perfil · " + str(Profiles.data().get_value("profile", "name", "Elegir"))
+	profile_link.position = Vector2(12, 8)
+	profile_link.add_theme_font_size_override("font_size", 12)
+	profile_link.z_index = 30
+	profile_link.pressed.connect(func(): get_tree().change_scene_to_file(Profiles.LOGIN))
+	_content.add_child(profile_link)
+
 
 	_rescale_canvas()
 
@@ -214,14 +221,6 @@ func _rescale_canvas() -> void:
 	if _bg_incoming:
 		_bg_incoming.position.x = -left_extra - 4.0
 		_bg_incoming.size.x = BASE_W + (left_extra * 2.0) + 8.0
-
-func _setup_italic_font() -> void:
-	_italic_font = FontVariation.new()
-	if ResourceLoader.exists(font_path):
-		var res = load(font_path)
-		if res is Font:
-			_italic_font.base_font = res
-	_italic_font.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(-font_shear, 1.0), Vector2.ZERO)
 
 # ---------------------------------------------------------------------------
 # CAPA 1: Escenario Dinámico (Fondo Principal)
@@ -585,7 +584,7 @@ func _build_layer_4_logo() -> void:
 	_logo_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(_logo_node)
 
-	var logo_path := "res://assets/ui/menu/logo_dragon_ball_ecos.png"
+	var logo_path := "res://assets/ui/brand/ecos.png"
 	if ResourceLoader.exists(logo_path):
 		# Sombra de separación manga suave detrás del logo para realce contra cualquier escenario
 		_logo_node.draw.connect(func():
@@ -612,8 +611,8 @@ func _build_layer_4_logo() -> void:
 		_logo_node.draw.connect(_on_draw_freestanding_logo_fallback)
 
 func _on_draw_freestanding_logo_fallback() -> void:
-	var font_to_use: Font = _italic_font if _italic_font else ThemeDB.fallback_font
-	_logo_node.draw_string(font_to_use, Vector2(10, 44), "DRAGON BALL: ECOS", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, color_stripe_yellow)
+	var font_to_use: Font = MENU_FONT
+	_logo_node.draw_string(font_to_use, Vector2(10, 44), "ECOS", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, color_stripe_yellow)
 
 # ---------------------------------------------------------------------------
 # CAPA 5: Columna de Opciones (Sin chocar con el Banner Naranja)
@@ -673,8 +672,7 @@ func _build_layer_5_options_column() -> void:
 		lbl.size = Vector2(item_w - 50.0 - 74.0, item_h)
 		lbl.clip_text = false
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if _italic_font:
-			lbl.add_theme_font_override("font", _italic_font)
+		lbl.add_theme_font_override("font", MENU_FONT)
 		btn_holder.add_child(lbl)
 
 		# Insignia "Próximamente" discreta y pulida
@@ -701,8 +699,7 @@ func _build_layer_5_options_column() -> void:
 			b_lbl.text = "Próximamente"
 			b_lbl.add_theme_font_size_override("font_size", 9)
 			b_lbl.add_theme_color_override("font_color", Color(0.90, 0.82, 0.62, 0.85))
-			if _italic_font:
-				b_lbl.add_theme_font_override("font", _italic_font)
+			b_lbl.add_theme_font_override("font", MENU_FONT)
 			badge.add_child(b_lbl)
 			badge.position = Vector2(item_w - 72.0, (item_h - 18.0) / 2.0)
 			btn_holder.add_child(badge)
@@ -824,8 +821,7 @@ func _build_layer_6_story_submenu() -> void:
 		lbl.position = Vector2(28.0, 0.0)
 		lbl.size = Vector2(120.0, sub_h)
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if _italic_font:
-			lbl.add_theme_font_override("font", _italic_font)
+		lbl.add_theme_font_override("font", MENU_FONT)
 		sub_holder.add_child(lbl)
 
 		sub_holder.mouse_entered.connect(func():
@@ -872,7 +868,7 @@ func _on_draw_story_submenu_bg() -> void:
 	_story_submenu_panel.draw_polyline(outline, color_stripe_yellow, 2.5)
 
 	# Cabecera "📖 HISTORIA"
-	var font_to_use: Font = _italic_font if _italic_font else ThemeDB.fallback_font
+	var font_to_use: Font = MENU_FONT
 	_story_submenu_panel.draw_string(font_to_use, Vector2(24, 26), "📖  HISTORIA", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 1.0, 1.0))
 
 func _draw_story_sub_item(holder: Control, idx: int) -> void:
@@ -986,28 +982,27 @@ func _add_bottom_key_prompt(parent: HBoxContainer, key_text: String, label_text:
 	var lbl_key := Label.new()
 	lbl_key.text = key_text
 	lbl_key.add_theme_font_size_override("font_size", 10)
-	lbl_key.add_theme_color_override("font_color", Color(0.08, 0.05, 0.02))
-	if _italic_font:
-		lbl_key.add_theme_font_override("font", _italic_font)
+	lbl_key.add_theme_color_override("font_color", Color.WHITE)
+	lbl_key.add_theme_font_override("font", MENU_FONT)
 	key_panel.add_child(lbl_key)
 
 	var lbl_action := Label.new()
 	lbl_action.text = label_text
 	lbl_action.add_theme_font_size_override("font_size", 11)
 	lbl_action.add_theme_color_override("font_color", Color(0.92, 0.90, 0.96))
-	if _italic_font:
-		lbl_action.add_theme_font_override("font", _italic_font)
+	lbl_action.add_theme_font_override("font", MENU_FONT)
 	item_box.add_child(lbl_action)
 
 # ---------------------------------------------------------------------------
 # Navegación y Selección
 # ---------------------------------------------------------------------------
-func _set_selection(new_index: int) -> void:
+func _set_selection(new_index: int, suppress_sfx: bool = false) -> void:
 	if new_index == _current_index and not _in_story_submenu:
 		return
 	_current_index = clampi(new_index, 0, OPTIONS_DEF.size() - 1)
 	_in_story_submenu = false
-	_play_sfx(_sfx_move)
+	if not suppress_sfx:
+		_play_sfx(_sfx_move)
 	_update_selection_visuals(true)
 	_change_character_for_option(_current_index)
 	_change_banner_for_option(_current_index)
@@ -1044,7 +1039,7 @@ func _update_selection_visuals(animate: bool) -> void:
 		if lbl:
 			if is_selected:
 				lbl.add_theme_font_size_override("font_size", 15)
-				lbl.add_theme_color_override("font_color", Color(0.06, 0.03, 0.01))
+				lbl.add_theme_color_override("font_color", Color.WHITE)
 				lbl.remove_theme_constant_override("outline_size")
 			else:
 				lbl.add_theme_font_size_override("font_size", 14)
@@ -1060,7 +1055,7 @@ func _update_selection_visuals(animate: bool) -> void:
 		var sub_lbl: Label = sub_holder.get_node_or_null("Label")
 		if sub_lbl:
 			sub_lbl.add_theme_font_size_override("font_size", 13)
-			sub_lbl.add_theme_color_override("font_color", color_stripe_black if is_sub_active else Color(1.0, 1.0, 1.0))
+			sub_lbl.add_theme_color_override("font_color", Color.WHITE)
 		sub_holder.queue_redraw()
 
 # ---------------------------------------------------------------------------
@@ -1093,7 +1088,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				var vp := get_viewport()
 				if vp: vp.set_input_as_handled()
 				_in_story_submenu = false
-				_play_sfx(_sfx_move)
+				_play_back_sfx()
 				_update_selection_visuals(true)
 		elif event.is_action_pressed("ui_accept") or event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
 			var vp := get_viewport()
@@ -1107,10 +1102,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if vp: vp.set_input_as_handled()
 			if _in_story_submenu:
 				_in_story_submenu = false
-				_play_sfx(_sfx_move)
+				_play_back_sfx()
 				_update_selection_visuals(true)
 			else:
-				_set_selection(OPTIONS_DEF.size() - 1)
+				_play_back_sfx()
+				_set_selection(OPTIONS_DEF.size() - 1, true)
 
 func _navigate_vertical(dir: int) -> void:
 	if _in_story_submenu:
@@ -1182,8 +1178,7 @@ func _activate_story_submenu_action() -> void:
 		"continue":
 			_start_story_gameplay(false)
 		"chapters":
-			print("[Menú] 📖 Capítulos de Historia seleccionados.")
-			_start_story_gameplay(false)
+			get_tree().change_scene_to_file("res://scenes/story/chapter_select.tscn")
 
 func _start_story_gameplay(from_beginning: bool) -> void:
 	print("[Menú] 📖 Iniciando Modo Historia: ECOS (desde inicio: %s)..." % str(from_beginning))
@@ -1259,18 +1254,34 @@ func _setup_audio_players() -> void:
 	_sfx_choose.name = "SFX_Choose"
 	add_child(_sfx_choose)
 
+	_sfx_back = AudioStreamPlayer.new()
+	_sfx_back.name = "SFX_Back"
+	add_child(_sfx_back)
+
 	_sfx_error = AudioStreamPlayer.new()
 	_sfx_error.name = "SFX_Error"
 	add_child(_sfx_error)
 
-	if ResourceLoader.exists("res://assets/sounds/sfx/menu_move.wav"):
-		_sfx_move.stream = load("res://assets/sounds/sfx/menu_move.wav")
-	if ResourceLoader.exists("res://assets/sounds/sfx/menu_select.wav"):
-		_sfx_choose.stream = load("res://assets/sounds/sfx/menu_select.wav")
-	if ResourceLoader.exists("res://assets/sounds/sfx/menu_error.wav"):
-		_sfx_error.stream = load("res://assets/sounds/sfx/menu_error.wav")
-	elif ResourceLoader.exists("res://assets/sounds/sfx/error.wav"):
-		_sfx_error.stream = load("res://assets/sounds/sfx/error.wav")
+	_sfx_move.stream = preload("res://Sonidos/883620__cat-fox_alex__ui-click-1.wav")
+	_sfx_choose.stream = preload("res://Sonidos/883705__cat-fox_alex__trigger-click-3.wav")
+	_sfx_back.stream = preload("res://Sonidos/883706__cat-fox_alex__trigger-click-4.wav")
+	_sfx_error.stream = preload("res://Sonidos/881958__cat-fox_alex__rm-beep-3.wav")
+	_sfx_move.bus = AudioManager.BUS_UI
+	_sfx_move.volume_db = -12.5
+	_sfx_choose.bus = AudioManager.BUS_UI
+	_sfx_choose.volume_db = -10.0
+	_sfx_back.bus = AudioManager.BUS_UI
+	_sfx_back.volume_db = -10.5
+	_sfx_back.pitch_scale = 0.96
+	_sfx_error.bus = AudioManager.BUS_UI
+	_sfx_error.volume_db = -10.5
+
+func _play_back_sfx() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_ui_cue"):
+		am.play_ui_cue("back")
+	else:
+		_play_sfx(_sfx_back)
 
 func _play_sfx(player: AudioStreamPlayer) -> void:
 	if is_instance_valid(player) and player.stream:

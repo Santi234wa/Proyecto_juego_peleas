@@ -197,7 +197,7 @@ func _make_ko_label(color: Color, outline_size: int) -> Label:
 	label.size = Vector2(292, 74)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var font_path := "res://assets/fonts/PixelifySans-Regular.ttf"
+	var font_path := "res://assets/ui/brand/game_text.tres"
 	if ResourceLoader.exists(font_path):
 		label.add_theme_font_override("font", load(font_path))
 	label.add_theme_font_size_override("font_size", 52)

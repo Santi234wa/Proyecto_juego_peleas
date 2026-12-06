@@ -85,6 +85,8 @@ func report_round_winner(winner_key: String) -> void:
 	if winner_key not in ["player1", "player2"]:
 		push_warning("GameData: ganador de ronda no válido: %s" % winner_key)
 		return
+	if int(round_wins.get("player1", 0)) >= rounds_to_win or int(round_wins.get("player2", 0)) >= rounds_to_win:
+		return
 	_combat_stats_running = false
 	combat_stats["current_combo"] = {"player1": 0, "player2": 0}
 	round_winner = winner_key

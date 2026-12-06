@@ -19,7 +19,7 @@ signal back_to_menu_requested()
 @export var main_menu_scene_path: String = "res://scenes/ui/main_menu.tscn"
 
 @export_group("Tipografía")
-@export var font_path: String = "res://assets/fonts/PixelifySans-Regular.ttf"
+@export var font_path: String = "res://assets/ui/brand/game_text.tres"
 @export var font_shear: float = 0.2 ## Inclinación en cursiva (variation_transform)
 
 @export_group("Cuadrícula de Retratos")
@@ -238,7 +238,7 @@ func _on_draw_background() -> void:
 	_bg_canvas.draw_rect(Rect2(226, 76, 228, 201), Color("1e1a29"))
 	_bg_canvas.draw_rect(Rect2(226, 76, 228, 201), Color("494354"), false, 2.0)
 
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = preload("res://assets/ui/brand/game_text.tres")
 	_bg_canvas.draw_rect(Rect2(14, 76, 205, 5), Color("f28c28"))
 	_bg_canvas.draw_rect(Rect2(461, 76, 205, 5), color_p2_cursor)
 	_bg_canvas.draw_string(font, Vector2(25, 98), "JUGADOR 1", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("f4eee5"))
@@ -294,10 +294,12 @@ func _build_layer_2_title_banner() -> void:
 	if _italic_font:
 		lbl.add_theme_font_override("font", _italic_font)
 	banner.add_child(lbl)
+	lbl.add_theme_font_override("font", preload("res://assets/ui/brand/ecos.fnt"))
+	lbl.add_theme_color_override("font_color", Color.WHITE)
 
 	var logo := Sprite2D.new()
 	logo.name = "DragonBallEcosLogo"
-	logo.texture = load("res://assets/ui/menu/logo_dragon_ball_ecos.png") as Texture2D if ResourceLoader.exists("res://assets/ui/menu/logo_dragon_ball_ecos.png") else null
+	logo.texture = load("res://assets/ui/brand/ecos.png") as Texture2D if ResourceLoader.exists("res://assets/ui/brand/ecos.png") else null
 	logo.centered = true
 	logo.position = Vector2(340.0, 22.0)
 	logo.scale = Vector2(0.072, 0.072)
@@ -601,7 +603,7 @@ func _setup_slot_visuals(slot_info: Dictionary) -> void:
 
 		# Si es Aleatorio: signo "?"
 		if type == "random":
-			var font: Font = _italic_font if _italic_font else ThemeDB.fallback_font
+			var font: Font = _italic_font if _italic_font else preload("res://assets/ui/brand/game_text.tres")
 			ctrl.draw_string(font, Vector2(13, 28), "?", HORIZONTAL_ALIGNMENT_CENTER, -1, 24, color_stripe_yellow)
 		elif type == "locked":
 			ctrl.draw_rect(Rect2(18, 25, 12, 10), Color("bcb2ca"))
@@ -653,7 +655,7 @@ func _on_draw_p1_cursor() -> void:
 	else:
 		_p1_cursor_draw.draw_rect(Rect2(slot_pos.x - 1.0, slot_pos.y - 1.0, s + 2.0, s + 2.0), color_p1_cursor, false, 3.0)
 	_p1_cursor_draw.draw_rect(Rect2(slot_pos.x + 2.0, slot_pos.y + 2.0, 15.0, 10.0), color_p1_cursor)
-	_p1_cursor_draw.draw_string(_italic_font if _italic_font else ThemeDB.fallback_font, slot_pos + Vector2(3.0, 10.0), "J1", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("171521"))
+	_p1_cursor_draw.draw_string(_italic_font if _italic_font else preload("res://assets/ui/brand/game_text.tres"), slot_pos + Vector2(3.0, 10.0), "J1", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("171521"))
 
 func _on_draw_p2_cursor() -> void:
 	if _p2_index < 0 or _p2_index >= _slots.size():
@@ -667,7 +669,7 @@ func _on_draw_p2_cursor() -> void:
 	else:
 		_p2_cursor_draw.draw_rect(Rect2(slot_pos.x - 1.0, slot_pos.y - 1.0, s + 2.0, s + 2.0), color_p2_cursor, false, 3.0)
 	_p2_cursor_draw.draw_rect(Rect2(slot_pos.x + s - 17.0, slot_pos.y + 2.0, 15.0, 10.0), color_p2_cursor)
-	_p2_cursor_draw.draw_string(_italic_font if _italic_font else ThemeDB.fallback_font, slot_pos + Vector2(s - 16.0, 10.0), "J2", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("171521"))
+	_p2_cursor_draw.draw_string(_italic_font if _italic_font else preload("res://assets/ui/brand/game_text.tres"), slot_pos + Vector2(s - 16.0, 10.0), "J2", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("171521"))
 
 # ---------------------------------------------------------------------------
 # CAPA 6: Etiquetas de Estado ("J1 eligiendo" / "J2 listo")
@@ -1457,7 +1459,11 @@ func _find_character_slot(character_id: String) -> int:
 	return 0
 
 func _on_back_pressed() -> void:
-	_play_sfx(_sfx_cancel)
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_ui_cue"):
+		am.play_ui_cue("back")
+	else:
+		_play_sfx(_sfx_cancel)
 	emit_signal("back_to_menu_requested")
 	if ResourceLoader.exists(main_menu_scene_path):
 		get_tree().change_scene_to_file(main_menu_scene_path)
@@ -1484,13 +1490,22 @@ func _setup_audio_players() -> void:
 	_sfx_start.name = "SFX_Start"
 	add_child(_sfx_start)
 
-	if ResourceLoader.exists("res://assets/sounds/sfx/menu_move.wav"):
-		_sfx_move.stream = load("res://assets/sounds/sfx/menu_move.wav")
-	if ResourceLoader.exists("res://assets/sounds/sfx/menu_select.wav"):
-		_sfx_choose.stream = load("res://assets/sounds/sfx/menu_select.wav")
-		_sfx_start.stream = load("res://assets/sounds/sfx/menu_select.wav")
-	if ResourceLoader.exists("res://assets/sounds/sfx/menu_back.wav"):
-		_sfx_cancel.stream = load("res://assets/sounds/sfx/menu_back.wav")
+	if ResourceLoader.exists("res://Sonidos/883620__cat-fox_alex__ui-click-1.wav"):
+		_sfx_move.stream = load("res://Sonidos/883620__cat-fox_alex__ui-click-1.wav")
+		_sfx_move.volume_db = -12.5
+	if ResourceLoader.exists("res://Sonidos/883705__cat-fox_alex__trigger-click-3.wav"):
+		_sfx_choose.stream = load("res://Sonidos/883705__cat-fox_alex__trigger-click-3.wav")
+		_sfx_choose.volume_db = -10.0
+	if ResourceLoader.exists("res://Sonidos/883701__cat-fox_alex__trigger-click-1.wav"):
+		_sfx_start.stream = load("res://Sonidos/883701__cat-fox_alex__trigger-click-1.wav")
+		_sfx_start.volume_db = -8.5
+	if ResourceLoader.exists("res://Sonidos/883706__cat-fox_alex__trigger-click-4.wav"):
+		_sfx_cancel.stream = load("res://Sonidos/883706__cat-fox_alex__trigger-click-4.wav")
+		_sfx_cancel.volume_db = -10.5
+		_sfx_cancel.pitch_scale = 0.96
+	for player in [_sfx_move, _sfx_choose, _sfx_cancel, _sfx_start]:
+		if player:
+			player.bus = "UI"
 
 func _play_sfx(player: AudioStreamPlayer) -> void:
 	if is_instance_valid(player) and player.stream:

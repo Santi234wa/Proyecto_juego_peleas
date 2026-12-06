@@ -14,6 +14,7 @@ signal hit_registered(hurtbox: Area2D, damage_amount: float)
 ## Daño que inflige este golpe (se actualiza en activate)
 const PUNISH_KI := 4.0
 
+var _is_kick := false
 var damage: float = 0.0
 
 ## Vector de empuje (knockback) aplicado a la víctima
@@ -35,7 +36,8 @@ func _ready() -> void:
 		area_entered.connect(_on_area_entered)
 
 ## Activa el hitbox con el daño correspondiente y reinicia las víctimas registradas
-func activate(damage_amount: float) -> void:
+func activate(damage_amount: float, is_kick := false) -> void:
+	_is_kick = is_kick
 	damage = damage_amount
 	_hit_targets.clear()
 	monitoring = true
@@ -72,6 +74,19 @@ func _on_area_entered(area: Area2D) -> void:
 	var defender=area.get("owner_character")
 	if defender is CharacterBase and defender.try_perfect_guard(owner_character):
 		return
+	if defender is CharacterBase and owner_character and not defender.invulnerable and defender.current_health > 0:
+		var sound := "guard" if defender.is_blocked else ("kick" if _is_kick else "punch")
+		AudioManager.play_sfx("res://assets/audio/combat/%s.wav" % sound, -5.0)
+		var spark := preload("res://scripts/effects/melee_contact.gd").new()
+		spark.blocked = defender.is_blocked
+		spark.kick = _is_kick
+		spark.top_level = true
+		defender.add_child(spark)
+		var toward_attacker := signf(owner_character.global_position.x - defender.global_position.x)
+		var shape := area.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		var center: Vector2 = shape.global_position if shape else area.global_position
+		spark.global_position = center + Vector2(12 * toward_attacker, 0)
+		spark.scale.x = -toward_attacker if toward_attacker != 0 else 1.0
 	var punish := false
 	if defender is CharacterBase and owner_character and owner_character.state_machine and owner_character.state_machine.current_state is AttackState:
 		var recovery := defender.state_machine.current_state as AttackState if defender.state_machine else null

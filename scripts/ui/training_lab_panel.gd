@@ -1,6 +1,6 @@
 extends Control
 var lab: Node
-var font: Font = ThemeDB.fallback_font
+var font: Font = preload("res://assets/ui/brand/game_text.tres")
 const GOLD := Color("ffd23f")
 const CYAN := Color("42d9ef")
 

@@ -96,8 +96,8 @@ func _ensure_resources() -> void:
 
 	# 2. Asignar fuente estilizada del menú (o fallback en negrita itálica manga)
 	if not font:
-		var base_f: Font = ThemeDB.fallback_font
-		var font_file := "res://assets/fonts/PixelifySans-Regular.ttf"
+		var base_f: Font = preload("res://assets/ui/brand/game_text.tres")
+		var font_file := "res://assets/ui/brand/game_text.tres"
 		if ResourceLoader.exists(font_file):
 			var f = load(font_file)
 			if f is Font:

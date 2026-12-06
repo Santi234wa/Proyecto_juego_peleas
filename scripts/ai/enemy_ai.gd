@@ -213,8 +213,8 @@ func _process_ai_state(delta: float) -> void:
 # Transiciones y Decisiones
 # ---------------------------------------------------------------------------
 
-func _reaction_interval() -> float:
-	return _think_interval * (1.0 - 0.32 * GameData.rival_memory.experience())
+func _reaction_interval(experience: float = GameData.rival_memory.experience()) -> float:
+	return _think_interval * (1.0 - 0.32 * experience)
 
 func _decide_next_action(abs_dist: float, dir_to_target: float) -> void:
 	_think_timer = _reaction_interval() * randf_range(0.9, 1.1)

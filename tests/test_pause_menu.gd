@@ -25,6 +25,13 @@ func run() -> void:
 		assert(paused)
 		await menu.motion.finished
 		assert(not menu.transitioning)
+		menu._activate("fps")
+		assert(paused and menu.fps_label.visible and menu.fps_label.text.ends_with(" FPS"))
+		var shortcut := InputEventKey.new()
+		shortcut.keycode = KEY_F7
+		shortcut.pressed = true
+		menu._input(shortcut)
+		assert(paused and not menu.fps_label.visible)
 		var p1pos: Vector2 = stage.player1.position
 		var p2pos: Vector2 = stage.player2.position
 		var timer = stage.find_child("TimerLabel",true,false)

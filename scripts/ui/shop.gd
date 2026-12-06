@@ -93,13 +93,7 @@ func _ready() -> void:
 	_refresh()
 
 func _setup_fonts() -> void:
-	var base: Font = ThemeDB.fallback_font
-	for path in ["res://assets/fonts/PixelifySans-Regular.ttf", "res://assets/fonts/PressStart2P-Regular.ttf"]:
-		if ResourceLoader.exists(path):
-			var loaded := load(path) as Font
-			if loaded:
-				base = loaded
-				break
+	var base: Font = preload("res://assets/ui/brand/game_text.tres")
 
 	_bold_font = FontVariation.new()
 	_bold_font.base_font = base
@@ -111,11 +105,13 @@ func _setup_fonts() -> void:
 	_italic_font.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(-0.20, 1.0), Vector2.ZERO)
 
 func _build_header() -> void:
-	var logo := _texture("res://assets/ui/menu/logo_dragon_ball_ecos.png", Rect2(14, 4, 214, 72), false, CanvasItem.TEXTURE_FILTER_LINEAR)
+	var logo := _texture("res://assets/ui/brand/ecos.png", Rect2(14, 4, 214, 72), false, CanvasItem.TEXTURE_FILTER_LINEAR)
 	logo.name = "HeaderLogo"
 
 	var title := _label("TIENDA DE ECOS", Rect2(298, 12, 514, 58), 38, GOLD, _italic_font)
 	title.name = "ShopTitle"
+	title.add_theme_font_override("font", preload("res://assets/ui/brand/ecos.fnt"))
+	title.add_theme_color_override("font_color", Color.WHITE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_outline_color", Color("080410"))
@@ -286,6 +282,12 @@ func _configure_focus_navigation() -> void:
 	back_button.focus_neighbor_top = btn_goku.get_path()
 	back_button.focus_neighbor_left = btn_goku.get_path()
 	back_button.focus_neighbor_right = btn_vegetto.get_path()
+
+	for ctrl in _nav_order:
+		ctrl.focus_entered.connect(func():
+			var am := get_node_or_null("/root/AudioManager")
+			if am and am.has_method("play_ui_cue"):
+				am.play_ui_cue("move"))
 
 	if not btn_goku.disabled:
 		btn_goku.grab_focus()
@@ -624,10 +626,15 @@ func _draw_info_icon(p: Vector2, kind: int) -> void:
 			board.draw_rect(Rect2(p + Vector2(d * 18 - 2.0, -8), Vector2(4, 16)), GOLD, true)
 
 func _purchase(id: String) -> void:
+	var am := get_node_or_null("/root/AudioManager")
 	if SaveManager.purchase_character(id):
+		if am and am.has_method("play_ui_cue"):
+			am.play_ui_cue("reward")
 		notice.text = "¡Desbloqueo guardado! Disponible cuando la transformación esté lista."
 		notice.add_theme_color_override("font_color", GOLD)
 	else:
+		if am and am.has_method("play_ui_cue"):
+			am.play_ui_cue("error")
 		notice.text = "Monedas insuficientes. Completa Historia o VS IA para ganar más."
 		notice.add_theme_color_override("font_color", ORANGE)
 	_refresh()
@@ -639,8 +646,11 @@ func _refresh() -> void:
 		var btn: ShopButton = buttons[id]
 		var owned := SaveManager.owns_shop_character(id)
 		btn.owned = owned
-		btn.text = "ADQUIRIDO · EN DESARROLLO" if owned else "DESBLOQUEAR · %d MONEDAS" % SaveManager.SHOP_PRICE
-		btn.disabled = owned or coins < SaveManager.SHOP_PRICE
+		var item := SaveManager.product(id)
+		var available := not item.is_empty() and bool(item.enabled)
+		var price := int(item.get("price",SaveManager.SHOP_PRICE))
+		btn.text = "ADQUIRIDO · EN DESARROLLO" if owned else ("DESBLOQUEAR · %d MONEDAS" % price if available else "NO DISPONIBLE")
+		btn.disabled = owned or not available or coins < price
 		btn.queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -651,4 +661,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_back()
 
 func _back() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_ui_cue"):
+		am.play_ui_cue("back")
 	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")

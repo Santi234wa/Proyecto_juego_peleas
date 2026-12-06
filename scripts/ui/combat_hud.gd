@@ -1,5 +1,5 @@
 extends Control
-var font: Font = ThemeDB.fallback_font
+var font: Font = preload("res://assets/ui/brand/game_text.tres")
 var timer: Node
 var bound: Array[Node] = []
 func _ready() -> void:

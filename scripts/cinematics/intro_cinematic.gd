@@ -1,6 +1,6 @@
 extends Node
 ## Launch-only 24-second polished opening. Returning to main_menu.tscn never enters this scene again.
-const MENU := preload("res://scenes/ui/main_menu.tscn")
+const MENU := preload("res://scenes/ui/profiles.tscn")
 const DURATION := 24.0
 
 @export var reduced_effects := false
@@ -45,7 +45,7 @@ func _ready() -> void:
 		[16.65, "climax"],    # Dispersión / pico breve
 		[17.35, "wake"],      # Revelación de Shenlong
 		[17.85, "radar"],     # Radar del Dragón
-		[20.31, "logo"],      # Impacto Logo DRAGON BALL: ECOS
+		[20.31, "logo"],      # Impacto Logo ECOS
 		[22.35, "menu"]       # Entrada suave al Menú Principal
 	]
 	for entry in cue_table:
@@ -63,11 +63,11 @@ func _layout() -> void:
 	art.scale = Vector2.ONE * factor
 	art.position = ((viewport - Vector2(1152.0, 648.0) * factor) / 2.0).round()
 
-	# Sync exact viewport target of MainMenu's logo into IntroStage coordinates.
-	var ms := minf(viewport.x / 680.0, viewport.y / 400.0)
-	var mpos := (viewport - Vector2(680.0, 400.0) * ms) * 0.5
-	var screen_center := mpos + Vector2(244.0 + 138.0, 5.0 + 37.5) * ms
-	var screen_width := 75.0 * (2125.0 / 710.0) * ms
+	# The final logo lands on the receiving profile screen's logo.
+	var ms := minf(viewport.x / 960.0, viewport.y / 540.0)
+	var mpos := (viewport - Vector2(960, 540) * ms) * 0.5
+	var screen_center := mpos + Vector2(106, 39.5) * ms
+	var screen_width := 152.0 * ms
 	art.menu_logo_stage_center = (screen_center - art.position) / maxf(factor, 0.001)
 	art.menu_logo_stage_width = screen_width / maxf(factor, 0.001)
 
@@ -77,10 +77,14 @@ func _shake_offset() -> Vector2:
 	var strength := 0.0
 	if clock >= 1.50 and clock < 1.82:
 		strength = 7.5 * (1.0 - (clock - 1.50) / 0.32)
-	elif clock >= 5.42 and clock < 5.75:
-		strength = 7.0 * (1.0 - (clock - 5.42) / 0.33)
-	elif clock >= 8.15 and clock < 8.48:
-		strength = 7.0 * (1.0 - (clock - 8.15) / 0.33)
+	elif clock >= 5.40 and clock < 5.74:
+		strength = 7.2 * (1.0 - (clock - 5.40) / 0.34)
+	elif clock >= 6.06 and clock < 6.32:
+		strength = 6.2 * (1.0 - (clock - 6.06) / 0.26)
+	elif clock >= 8.05 and clock < 8.42:
+		strength = 7.4 * (1.0 - (clock - 8.05) / 0.37)
+	elif clock >= 9.27 and clock < 9.52:
+		strength = 6.4 * (1.0 - (clock - 9.27) / 0.25)
 	elif clock >= 12.60 and clock < 12.92:
 		strength = 7.5 * (1.0 - (clock - 12.60) / 0.32)
 	elif clock >= 14.90 and clock < 16.40:
@@ -136,6 +140,7 @@ func _begin_menu(seamless := false) -> void:
 	if seamless:
 		menu.set_meta("from_intro_cinematic", true)
 	get_tree().root.add_child(menu)
+	menu.process_mode = Node.PROCESS_MODE_DISABLED
 	menu.set_process_input(false)
 	menu.set_process_unhandled_input(false)
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -165,10 +170,13 @@ func finish() -> void:
 func _handoff() -> void:
 	if not is_instance_valid(menu):
 		return
+	menu.process_mode = Node.PROCESS_MODE_INHERIT
 	menu.mouse_filter = Control.MOUSE_FILTER_STOP
 	menu.set_process_input(true)
 	menu.set_process_unhandled_input(true)
 	get_tree().current_scene = menu
+	AudioManager.sync_scene_music()
+	menu.call_deferred("focus_first")
 	queue_free()
 
 func _exit_tree() -> void:

@@ -8,8 +8,8 @@ const GRAVITY: float = 980.0
 const KAMEHAMEHA_SCENE_PATH: String = "res://scenes/effects/goku_kamehameha.tscn"
 
 @export var ki_cost: float = 20.0
-@export var cast_delay: float = 0.42
-@export var total_duration: float = 1.0
+@export var cast_delay: float = 0.14
+@export var total_duration: float = 0.42
 
 var _elapsed: float = 0.0
 var _has_spawned: bool = false

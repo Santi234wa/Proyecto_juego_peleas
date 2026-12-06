@@ -1,0 +1,246 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+
+=== 1. STARTUP & ALL MENU SCENES ===
+  [PASS] Startup intro instantiates cleanly
+  [PASS] UI scene loads cleanly: profiles.tscn
+  [PASS] UI scene loads cleanly: main_menu.tscn
+  [PASS] UI scene loads cleanly: character_select.tscn
+  [PASS] UI scene loads cleanly: map_select.tscn
+  [PASS] UI scene loads cleanly: shop.tscn
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+  [PASS] UI scene loads cleanly: chapter_select.tscn
+
+=== 2. ALL 4 FIGHTERS x ALL 3 MAPS x COMBAT & PAUSE ===
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: NO)
+  [PASS] Combat stage spawns goku vs naruto on torneo
+[Player1] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Player2] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Goku P1] Idle → Attack
+  [PASS] goku enters Attack state cleanly
+[Goku P1] Attack → Idle
+[Goku P1] Idle → Special
+  [PASS] goku triggers Special without error
+[Goku P1] Special → Idle
+[Player1] ⚡ begin_transform(): Iniciando secuencia de transformación en Super Saiyan...
+[Player1] 🔥 finish_transform(): ¡Super Saiyan activado! Buffs listos (Daño x1.45, Vel x1.35). Drenando 7.0 Ki/s...
+  [PASS] goku transforms cleanly
+[Player1] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Player1] 💥 Ultimate: 70.0 Ki consumido (30.0 restante).
+[Goku P1] Idle → Ultimate
+  [PASS] goku enters Ultimate cleanly
+[Goku P1] Ultimate → Idle
+  [PASS] PauseMenu exists on torneo
+  [PASS] Pause freezes game tree on torneo
+  [PASS] Resume unfreezes game tree on torneo
+[Player2] ⚡ Ki: +5.0 | Total Ki: 100.0/100.0
+[Combate] K.O.: Naruto ha sido derrotado.
+[Naruto P2] Idle → KO
+[KO] Inicia secuencia para Naruto.
+[KO] Reportando ganador player1.
+  [PASS] VictoryScreenLayer appears after KO on torneo
+  [PASS] Time scale restored cleanly after KO on torneo
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Naruto vs P2=Madara (Modo IA: SÍ)
+[Madara P2] Idle → Walk
+  [PASS] Combat stage spawns naruto vs madara on valle_del_fin
+[Player1] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Player2] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Naruto P1] Idle → Attack
+[Madara P2] Walk → Blocking
+  [PASS] naruto enters Attack state cleanly
+[Naruto P1] Attack → Idle
+[Naruto P1] Idle → Special
+  [PASS] naruto triggers Special without error
+[Naruto P1] Special → Idle
+[Player1] ⚡ begin_transform(): Iniciando secuencia de transformación en Modo Sabio...
+[Player1] 🔥 finish_transform(): ¡Modo Sabio activado! Buffs listos (Daño x1.45, Vel x1.40). Drenando 7.5 Ki/s...
+  [PASS] naruto transforms cleanly
+[Player1] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Player1] 💥 Ultimate: 70.0 Ki consumido (30.0 restante).
+[Naruto P1] Idle → Ultimate
+  [PASS] naruto enters Ultimate cleanly
+[Naruto P1] Ultimate → Idle
+  [PASS] PauseMenu exists on valle_del_fin
+  [PASS] Pause freezes game tree on valle_del_fin
+  [PASS] Resume unfreezes game tree on valle_del_fin
+[Player2] ⚡ Ki: +6.0 | Total Ki: 100.0/100.0
+[Combate] K.O.: Madara ha sido derrotado.
+[Madara P2] Blocking → KO
+[KO] Inicia secuencia para Madara.
+[KO] Reportando ganador player1.
+  [PASS] VictoryScreenLayer appears after KO on valle_del_fin
+  [PASS] Time scale restored cleanly after KO on valle_del_fin
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[CombatStage] ⚔️ Luchadores en combate: P1=Madara vs P2=Vegetto (Modo IA: NO)
+  [PASS] Combat stage spawns madara vs vegetto on dimension_ecos
+[Player1] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Player2] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Madara P1] 🥋 Combo Paso 1: punch_1 (Daño: 10.0)
+[Madara P1] Idle → Attack
+  [PASS] madara enters Attack state cleanly
+[Madara P1] Attack → Idle
+[Madara P1] Idle → Special
+  [PASS] madara triggers Special without error
+[Madara P1] Special → Idle
+[Player1] ⚡ begin_transform(): Iniciando secuencia de transformación en Sharingan...
+[Player1] 🔥 finish_transform(): ¡Sharingan activado! Buffs listos (Daño x1.45, Vel x1.35). Drenando 7.0 Ki/s...
+  [PASS] madara transforms cleanly
+[Player1] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Player1] 💥 Ultimate: 70.0 Ki consumido (30.0 restante).
+[Madara P1] Idle → Ultimate
+  [PASS] madara enters Ultimate cleanly
+[Madara P1] Ultimate → Idle
+  [PASS] PauseMenu exists on dimension_ecos
+  [PASS] Pause freezes game tree on dimension_ecos
+  [PASS] Resume unfreezes game tree on dimension_ecos
+[Player2] ⚡ Ki: +5.0 | Total Ki: 100.0/100.0
+[Combate] K.O.: Vegetto ha sido derrotado.
+[Vegetto P2] Idle → KO
+[KO] Inicia secuencia para Vegetto.
+[KO] Reportando ganador player1.
+  [PASS] VictoryScreenLayer appears after KO on dimension_ecos
+  [PASS] Time scale restored cleanly after KO on dimension_ecos
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Vegetto vs P2=Goku (Modo IA: SÍ)
+[Goku P2] Idle → Walk
+  [PASS] Combat stage spawns vegetto vs goku on torneo
+[Player1] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Player2] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Vegetto P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 100.0/100.0
+[Goku P2] Walk → Hurt
+[Player1] ⚡ Ki: +12.0 | Total Ki: 100.0/100.0
+  [PASS] vegetto enters Attack state cleanly
+[Vegetto P1] Attack → Idle
+[Vegetto P1] Idle → Special
+  [PASS] vegetto triggers Special without error
+[Vegetto P1] Special → Idle
+[Player1] ⚡ Ki: +100.0 | Total Ki: 100.0/100.0
+[Player1] 💥 Ultimate: 70.0 Ki consumido (30.0 restante).
+[Vegetto P1] Idle → Ultimate
+  [PASS] vegetto enters Ultimate cleanly
+[Vegetto P1] Ultimate → Idle
+  [PASS] PauseMenu exists on torneo
+  [PASS] Pause freezes game tree on torneo
+  [PASS] Resume unfreezes game tree on torneo
+[Player2] ⚡ Ki: +5.0 | Total Ki: 100.0/100.0
+[Combate] K.O.: Goku ha sido derrotado.
+[Goku P2] Hurt → KO
+[KO] Inicia secuencia para Goku.
+[KO] Reportando ganador player1.
+  [PASS] VictoryScreenLayer appears after KO on torneo
+  [PASS] Time scale restored cleanly after KO on torneo
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+
+=== 3. TRAINING MODE INFINITE KI & DUMMY/RIVAL RECOVERY ===
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: NO)
+[InputManager] 🤖 Control por IA para Jugador 1: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+  [PASS] Training fills Player1 Ki
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+
+=== 4. STORY MODE PROLOGUE + ECHO + CHAPTERS 2-6 ===
+SaveManager: Progreso de ECOS guardado en user://qa_full_playtest_555071.cfg (Capítulo 1).
+[StoryManager] 📖 Capítulo 1 cargado: 'El despertar'
+[StoryManager] ⚔️ Combate preparado:
+  Modo: STORY
+  P1: Goku
+  P2 (IA): Muñeco de Pruebas
+  Dificultad IA: 0
+  Mapa: valle_del_fin
+  [PASS] UnstableEcho has bespoke dissolve animation
+[StoryStage] ⏩ Escena saltada por el jugador.
+[StoryStage] ⚔️ ¡Combate iniciado: Goku vs Dummy!
+[Dummy] ¡Golpe recibido! -500.0 de daño (100%) | Vida: 0.0/100.0
+[Dummy] 🎯 Objetivo del Capítulo 1 completado. Victoria para el Jugador 1.
+[StoryManager] 🏁 Resultado de combate en ECOS:
+  Ganador: player1 (Victoria del jugador: true)
+[StoryStage] 🏆 Combate ganado. Iniciando cinemática de victoria...
+  [PASS] Defeating UnstableEcho starts victory sequence
+[StoryManager] 📖 Capítulo cargado por ID: 'chapter_02' (Encuentro entre mundos)
+SaveManager: Progreso de ECOS guardado en user://qa_full_playtest_555071.cfg (Capítulo 2).
+  [PASS] Prologue displays unified manga completion card
+[StoryManager] 📖 Capítulo 2 cargado: 'Encuentro entre mundos'
+[StoryManager] ⚔️ Combate preparado:
+  Modo: STORY
+  P1: Goku
+  P2 (IA): Naruto
+  Dificultad IA: 1
+  Mapa: torneo
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Normal (1)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+  [PASS] Chapter 2 starts paused in manga dialogue
+  [PASS] Chapter 2 resumes combat cleanly
+  [PASS] Chapter 2 displays result/decision card with valid buttons
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[StoryManager] 📖 Capítulo 3 cargado: 'El hombre que recuerda'
+[StoryManager] ⚔️ Combate preparado:
+  Modo: STORY
+  P1: Goku
+  P2 (IA): Madara
+  Dificultad IA: 2
+  Mapa: valle_del_fin
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Difícil (2)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Madara (Modo IA: SÍ)
+  [PASS] Chapter 3 starts paused in manga dialogue
+  [PASS] Chapter 3 resumes combat cleanly
+  [PASS] Chapter 3 displays result/decision card with valid buttons
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[StoryManager] 📖 Capítulo 4 cargado: 'Una existencia imposible'
+[StoryManager] ⚔️ Combate preparado:
+  Modo: STORY
+  P1: Goku
+  P2 (IA): Vegetto
+  Dificultad IA: 2
+  Mapa: dimension_ecos
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Difícil (2)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Vegetto (Modo IA: SÍ)
+  [PASS] Chapter 4 starts paused in manga dialogue
+  [PASS] Chapter 4 resumes combat cleanly
+  [PASS] Chapter 4 displays result/decision card with valid buttons
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[StoryManager] 📖 Capítulo 5 cargado: 'El precio de la confianza'
+[StoryManager] ⚔️ Combate preparado:
+  Modo: STORY
+  P1: Goku
+  P2 (IA): Naruto
+  Dificultad IA: 2
+  Mapa: torneo
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Difícil (2)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: SÍ)
+  [PASS] Chapter 5 starts paused in manga dialogue
+  [PASS] Chapter 5 resumes combat cleanly
+  [PASS] Chapter 5 displays result/decision card with valid buttons
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+[StoryManager] 📖 Capítulo 6 cargado: 'El último Eco'
+[StoryManager] ⚔️ Combate preparado:
+  Modo: STORY
+  P1: Goku
+  P2 (IA): Eco de Goku
+  Dificultad IA: 2
+  Mapa: dimension_ecos
+[InputManager] 🤖 Control por IA para Jugador 2: ACTIVADO
+[EnemyAI] 🧠 IA activada para Jugador 2 (Player2) — Dificultad: Difícil (2)
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Eco de Goku (Modo IA: SÍ)
+  [PASS] Chapter 6 starts paused in manga dialogue
+  [PASS] Chapter 6 resumes combat cleanly
+  [PASS] Chapter 6 displays result/decision card with valid buttons
+[InputManager] 🤖 Control por IA para Jugador 2: DESACTIVADO
+SaveManager: Guardado en user://qa_full_playtest_555071.cfg eliminado.
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+
+===========================================
+QA FULL PLAYTEST: passed=65 failed=0
+===========================================

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bld4gpgk8xbhu"
+
+[deps]
+
+files=["res://docs/qa_rubrica/performance.frames.translation", "res://docs/qa_rubrica/performance.fps.translation", "res://docs/qa_rubrica/performance.p95.translation", "res://docs/qa_rubrica/performance.max.translation", "res://docs/qa_rubrica/performance.mean.translation", "res://docs/qa_rubrica/performance.peak.translation"]
+
+source_file="res://docs/qa_rubrica/performance.csv"
+dest_files=["res://docs/qa_rubrica/performance.frames.translation", "res://docs/qa_rubrica/performance.fps.translation", "res://docs/qa_rubrica/performance.p95.translation", "res://docs/qa_rubrica/performance.max.translation", "res://docs/qa_rubrica/performance.mean.translation", "res://docs/qa_rubrica/performance.peak.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

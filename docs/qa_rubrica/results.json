@@ -1,0 +1,607 @@
+{
+  "started_local": "2026-12-04T11:32:56.069810-05:00",
+  "godot": "C:\\Users\\Santiago\\Desktop\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+  "temporary_data": "C:\\Users\\Santiago\\AppData\\Local\\Temp\\ecos-rubrica-5ac9nhwv",
+  "tests": [
+    {
+      "test": "qa_full_playtest",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 17.068,
+      "failures": []
+    },
+    {
+      "test": "fighter_contact",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 13.719,
+      "failures": []
+    },
+    {
+      "test": "combo_flow",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 1.766,
+      "failures": []
+    },
+    {
+      "test": "adaptive_matches",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 1.45,
+      "failures": []
+    },
+    {
+      "test": "training_mode",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 1.549,
+      "failures": []
+    },
+    {
+      "test": "pause_menu",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 11.81,
+      "failures": []
+    },
+    {
+      "test": "local_profiles",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 3.958,
+      "failures": []
+    },
+    {
+      "test": "sqlite_profiles",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.922,
+      "failures": []
+    },
+    {
+      "test": "sqlite_admin",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 7.576,
+      "failures": []
+    },
+    {
+      "test": "profiles_ui",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 6.16,
+      "failures": []
+    },
+    {
+      "test": "admin_visual",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 4.143,
+      "failures": []
+    },
+    {
+      "test": "perfect_guard",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 6.182,
+      "failures": []
+    },
+    {
+      "test": "whiff_punish",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 4.068,
+      "failures": []
+    },
+    {
+      "test": "story_presentation",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 2.391,
+      "failures": []
+    },
+    {
+      "test": "ending_route",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 1.472,
+      "failures": []
+    }
+  ],
+  "real_database_unchanged": true,
+  "performance": [
+    {
+      "scenario": "menu",
+      "frames": 241,
+      "fps": 60.0,
+      "p95_frame_ms": 16.72,
+      "max_frame_ms": 16.82,
+      "mean_process_ms": 2.234,
+      "peak_static_mib": 85.55
+    },
+    {
+      "scenario": "torneo",
+      "frames": 360,
+      "fps": 59.9,
+      "p95_frame_ms": 17.52,
+      "max_frame_ms": 40.59,
+      "mean_process_ms": 81.344,
+      "peak_static_mib": 88.67
+    },
+    {
+      "scenario": "valle_del_fin",
+      "frames": 361,
+      "fps": 60.01,
+      "p95_frame_ms": 17.56,
+      "max_frame_ms": 19.89,
+      "mean_process_ms": 28.914,
+      "peak_static_mib": 89.37
+    },
+    {
+      "scenario": "dimension_ecos",
+      "frames": 361,
+      "fps": 60.01,
+      "p95_frame_ms": 17.79,
+      "max_frame_ms": 20.38,
+      "mean_process_ms": 27.269,
+      "peak_static_mib": 90.02
+    }
+  ],
+  "os_samples": [
+    {
+      "cpu_machine_percent": null,
+      "working_set_mib": 2.02734375
+    },
+    {
+      "cpu_machine_percent": 9.36670110287575,
+      "working_set_mib": 200.01953125
+    },
+    {
+      "cpu_machine_percent": 11.689199702673424,
+      "working_set_mib": 217.79296875
+    },
+    {
+      "cpu_machine_percent": 0.0,
+      "working_set_mib": 217.83203125
+    },
+    {
+      "cpu_machine_percent": 0.0,
+      "working_set_mib": 217.83203125
+    },
+    {
+      "cpu_machine_percent": 6.239711963028161,
+      "working_set_mib": 264.734375
+    },
+    {
+      "cpu_machine_percent": 12.477749677304836,
+      "working_set_mib": 272.12890625
+    },
+    {
+      "cpu_machine_percent": 12.488066403012732,
+      "working_set_mib": 288.27734375
+    },
+    {
+      "cpu_machine_percent": 12.476808109695178,
+      "working_set_mib": 298.671875
+    },
+    {
+      "cpu_machine_percent": 7.013861235095704,
+      "working_set_mib": 380.23046875
+    },
+    {
+      "cpu_machine_percent": 1.5593133872221783,
+      "working_set_mib": 380.23046875
+    },
+    {
+      "cpu_machine_percent": 2.338131003521028,
+      "working_set_mib": 380.23046875
+    },
+    {
+      "cpu_machine_percent": 2.3395369618971023,
+      "working_set_mib": 380.35546875
+    },
+    {
+      "cpu_machine_percent": 3.898152757153878,
+      "working_set_mib": 380.35546875
+    },
+    {
+      "cpu_machine_percent": 1.5596701343853803,
+      "working_set_mib": 380.35546875
+    },
+    {
+      "cpu_machine_percent": 2.337847402838634,
+      "working_set_mib": 380.35546875
+    },
+    {
+      "cpu_machine_percent": 2.3378809837959444,
+      "working_set_mib": 380.85546875
+    },
+    {
+      "cpu_machine_percent": 0.7800306560561339,
+      "working_set_mib": 381.234375
+    },
+    {
+      "cpu_machine_percent": 1.5603972086954365,
+      "working_set_mib": 381.234375
+    },
+    {
+      "cpu_machine_percent": 1.5582229896230004,
+      "working_set_mib": 381.234375
+    },
+    {
+      "cpu_machine_percent": 1.5593438879008552,
+      "working_set_mib": 381.234375
+    },
+    {
+      "cpu_machine_percent": 1.5589611580847307,
+      "working_set_mib": 381.234375
+    },
+    {
+      "cpu_machine_percent": 2.3389682134606113,
+      "working_set_mib": 381.234375
+    },
+    {
+      "cpu_machine_percent": 0.7798528156786371,
+      "working_set_mib": 381.234375
+    },
+    {
+      "cpu_machine_percent": 0.7792218414596334,
+      "working_set_mib": 381.234375
+    },
+    {
+      "cpu_machine_percent": 3.899144199520219,
+      "working_set_mib": 378.25390625
+    },
+    {
+      "cpu_machine_percent": 14.022675601685092,
+      "working_set_mib": 378.95703125
+    },
+    {
+      "cpu_machine_percent": 12.442545302769402,
+      "working_set_mib": 384.60546875
+    },
+    {
+      "cpu_machine_percent": 3.900181317518129,
+      "working_set_mib": 387.50390625
+    },
+    {
+      "cpu_machine_percent": 2.339217532181934,
+      "working_set_mib": 387.51171875
+    },
+    {
+      "cpu_machine_percent": 3.117248027729256,
+      "working_set_mib": 387.51171875
+    },
+    {
+      "cpu_machine_percent": 3.119561979550266,
+      "working_set_mib": 387.546875
+    },
+    {
+      "cpu_machine_percent": 3.9020248875318284,
+      "working_set_mib": 387.546875
+    },
+    {
+      "cpu_machine_percent": 2.338276562194077,
+      "working_set_mib": 387.41796875
+    },
+    {
+      "cpu_machine_percent": 2.33871801412156,
+      "working_set_mib": 387.421875
+    },
+    {
+      "cpu_machine_percent": 3.8935011203069894,
+      "working_set_mib": 387.421875
+    },
+    {
+      "cpu_machine_percent": 7.02101897090015,
+      "working_set_mib": 387.734375
+    },
+    {
+      "cpu_machine_percent": 3.9019859095809406,
+      "working_set_mib": 387.6953125
+    },
+    {
+      "cpu_machine_percent": 3.1190613074388156,
+      "working_set_mib": 387.6953125
+    },
+    {
+      "cpu_machine_percent": 3.120838050293254,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 3.117041569464949,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 3.8987737117906227,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 3.1187014704746505,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 3.9000738427991575,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 3.1161899079208046,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 3.8984624316013834,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 4.672909307852076,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 3.9035908740983665,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 4.682321352398235,
+      "working_set_mib": 387.703125
+    },
+    {
+      "cpu_machine_percent": 3.8975055566468164,
+      "working_set_mib": 384.1640625
+    },
+    {
+      "cpu_machine_percent": 4.674461990379176,
+      "working_set_mib": 383.33984375
+    },
+    {
+      "cpu_machine_percent": 3.118637978729492,
+      "working_set_mib": 380.734375
+    },
+    {
+      "cpu_machine_percent": 1.5576960652046576,
+      "working_set_mib": 376.7265625
+    },
+    {
+      "cpu_machine_percent": 4.669632120048787,
+      "working_set_mib": 386.23828125
+    },
+    {
+      "cpu_machine_percent": 8.574488269618477,
+      "working_set_mib": 378.296875
+    },
+    {
+      "cpu_machine_percent": 3.1183317590511725,
+      "working_set_mib": 377.515625
+    },
+    {
+      "cpu_machine_percent": 3.1194947159315833,
+      "working_set_mib": 377.4765625
+    },
+    {
+      "cpu_machine_percent": 3.117245540100071,
+      "working_set_mib": 377.3125
+    },
+    {
+      "cpu_machine_percent": 3.8987737113376144,
+      "working_set_mib": 377.3125
+    },
+    {
+      "cpu_machine_percent": 3.118970406248429,
+      "working_set_mib": 377.3125
+    },
+    {
+      "cpu_machine_percent": 3.116445979246001,
+      "working_set_mib": 377.3125
+    },
+    {
+      "cpu_machine_percent": 3.899846451944336,
+      "working_set_mib": 376.3046875
+    },
+    {
+      "cpu_machine_percent": 3.1194212270863155,
+      "working_set_mib": 376.3046875
+    },
+    {
+      "cpu_machine_percent": 3.1187749254106776,
+      "working_set_mib": 376.3046875
+    },
+    {
+      "cpu_machine_percent": 5.45634881063959,
+      "working_set_mib": 376.3046875
+    },
+    {
+      "cpu_machine_percent": 3.1177257221237604,
+      "working_set_mib": 376.30859375
+    },
+    {
+      "cpu_machine_percent": 4.672806826395188,
+      "working_set_mib": 374.11328125
+    },
+    {
+      "cpu_machine_percent": 3.116643654897543,
+      "working_set_mib": 374.11328125
+    },
+    {
+      "cpu_machine_percent": 3.1169619785679075,
+      "working_set_mib": 361.0859375
+    },
+    {
+      "cpu_machine_percent": 5.462022972153642,
+      "working_set_mib": 361.1171875
+    },
+    {
+      "cpu_machine_percent": 3.902564418267284,
+      "working_set_mib": 361.1171875
+    },
+    {
+      "cpu_machine_percent": 4.675110956329723,
+      "working_set_mib": 361.1171875
+    },
+    {
+      "cpu_machine_percent": 2.3387581544299634,
+      "working_set_mib": 361.1171875
+    },
+    {
+      "cpu_machine_percent": 3.8950882354096406,
+      "working_set_mib": 361.1171875
+    },
+    {
+      "cpu_machine_percent": 3.121366729078329,
+      "working_set_mib": 361.1171875
+    },
+    {
+      "cpu_machine_percent": 3.1165404623717583,
+      "working_set_mib": 361.12109375
+    },
+    {
+      "cpu_machine_percent": 4.681782607147599,
+      "working_set_mib": 361.12109375
+    },
+    {
+      "cpu_machine_percent": 3.1171062402880145,
+      "working_set_mib": 361.12109375
+    },
+    {
+      "cpu_machine_percent": 3.8960594668217676,
+      "working_set_mib": 360.99609375
+    },
+    {
+      "cpu_machine_percent": 4.678610639634803,
+      "working_set_mib": 360.99609375
+    },
+    {
+      "cpu_machine_percent": 3.8979069200286958,
+      "working_set_mib": 360.94921875
+    },
+    {
+      "cpu_machine_percent": 3.902232261507245,
+      "working_set_mib": 369.3359375
+    },
+    {
+      "cpu_machine_percent": 14.032179268126027,
+      "working_set_mib": 364.0
+    },
+    {
+      "cpu_machine_percent": 3.118055466619112,
+      "working_set_mib": 364.0
+    },
+    {
+      "cpu_machine_percent": 3.8985775994101037,
+      "working_set_mib": 364.0
+    },
+    {
+      "cpu_machine_percent": 3.119753821976562,
+      "working_set_mib": 364.0
+    },
+    {
+      "cpu_machine_percent": 3.1172231516160718,
+      "working_set_mib": 362.953125
+    },
+    {
+      "cpu_machine_percent": 5.458636239291877,
+      "working_set_mib": 362.953125
+    },
+    {
+      "cpu_machine_percent": 3.9023258208028504,
+      "working_set_mib": 362.953125
+    },
+    {
+      "cpu_machine_percent": 6.242162340873031,
+      "working_set_mib": 362.953125
+    },
+    {
+      "cpu_machine_percent": 3.120973943839049,
+      "working_set_mib": 362.953125
+    },
+    {
+      "cpu_machine_percent": 3.8957688235690053,
+      "working_set_mib": 362.4453125
+    },
+    {
+      "cpu_machine_percent": 3.1151946134787782,
+      "working_set_mib": 362.4453125
+    },
+    {
+      "cpu_machine_percent": 3.898991636822322,
+      "working_set_mib": 362.4453125
+    },
+    {
+      "cpu_machine_percent": 3.900047364659947,
+      "working_set_mib": 362.3984375
+    },
+    {
+      "cpu_machine_percent": 5.460984480062881,
+      "working_set_mib": 362.3984375
+    },
+    {
+      "cpu_machine_percent": 3.114269473331167,
+      "working_set_mib": 362.39453125
+    },
+    {
+      "cpu_machine_percent": 3.9002093556120396,
+      "working_set_mib": 362.39453125
+    },
+    {
+      "cpu_machine_percent": 3.117387340214512,
+      "working_set_mib": 362.39453125
+    },
+    {
+      "cpu_machine_percent": 3.8930463440928973,
+      "working_set_mib": 362.39453125
+    },
+    {
+      "cpu_machine_percent": 4.681859296027215,
+      "working_set_mib": 362.32421875
+    },
+    {
+      "cpu_machine_percent": 4.672402532747803,
+      "working_set_mib": 362.32421875
+    },
+    {
+      "cpu_machine_percent": 3.1181774277471774,
+      "working_set_mib": 362.32421875
+    },
+    {
+      "cpu_machine_percent": 4.682497220034489,
+      "working_set_mib": 362.32421875
+    },
+    {
+      "cpu_machine_percent": 5.457296226503002,
+      "working_set_mib": 362.32421875
+    },
+    {
+      "cpu_machine_percent": 5.454219957875442,
+      "working_set_mib": 362.32421875
+    },
+    {
+      "cpu_machine_percent": 3.120050352207251,
+      "working_set_mib": 362.29296875
+    },
+    {
+      "cpu_machine_percent": 3.898835973793709,
+      "working_set_mib": 362.29296875
+    },
+    {
+      "cpu_machine_percent": 3.1209988791270167,
+      "working_set_mib": 362.2890625
+    },
+    {
+      "cpu_machine_percent": 3.119794934448539,
+      "working_set_mib": 360.71484375
+    },
+    {
+      "cpu_machine_percent": 3.1230225020003632,
+      "working_set_mib": 277.203125
+    }
+  ],
+  "performance_exit_code": 0,
+  "measurement_notes": {
+    "cpu_mean_machine_percent": 4.15,
+    "cpu_peak_machine_percent": 14.03,
+    "peak_working_set_mib": 387.73,
+    "logical_processors": 8,
+    "gpu_usage_measured": false,
+    "rendering_executable": "C:/Users/Santiago/Desktop/Godot/Godot_v4.7.2-stable_win64.exe",
+    "godot_process_time_monitor": "Diagnostic only: values inconsistent with wall-clock frame intervals; excluded from conclusions."
+  }
+}

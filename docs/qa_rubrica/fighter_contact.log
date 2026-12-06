@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StoryManager] Sincronizado desde SaveManager: Capítulo 1, Decisiones: 0, Finales: []
+[CombatStage] ⚔️ Luchadores en combate: P1=Goku vs P2=Naruto (Modo IA: NO)
+[Goku P1] Idle → Walk
+PASS Ground approach stops at opponent
+[Goku P1] Walk → Dash
+[Goku P1] Dash → Walk
+PASS Dash respects contact
+[Goku P1] Walk → Jump
+[Goku P1] Jump → Walk
+PASS Jump crosses and lands behind
+[Goku P1] Walk → Idle
+PASS Stack separates onto stage floor
+PASS Wall contains both fighters
+[Goku P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Naruto P2] Idle → Hurt
+[Player1] ⚡ Ki: +10.0 | Total Ki: 10.0/100.0
+[Goku P1] Attack → Idle
+[Naruto P2] Hurt → Idle
+PASS Basic attack connects at contact distance
+[CombatStage] ⚔️ Luchadores en combate: P1=Madara vs P2=Vegetto (Modo IA: NO)
+[Madara P1] Idle → Walk
+PASS Ground approach stops at opponent
+[Madara P1] Walk → Dash
+[Madara P1] Dash → Walk
+PASS Dash respects contact
+[Madara P1] Walk → Jump
+[Madara P1] Jump → Walk
+PASS Jump crosses and lands behind
+[Madara P1] Walk → Idle
+PASS Stack separates onto stage floor
+PASS Wall contains both fighters
+[Madara P1] 🥋 Combo Paso 1: punch_1 (Daño: 10.0)
+[Madara P1] Idle → Attack
+[Player2] ⚡ Ki: +5.0 | Total Ki: 5.0/100.0
+[Vegetto P2] Idle → Hurt
+[Player1] ⚡ Ki: +14.0 | Total Ki: 14.0/100.0
+[Madara P1] Attack → Idle
+[Vegetto P2] Hurt → Idle
+PASS Basic attack connects at contact distance

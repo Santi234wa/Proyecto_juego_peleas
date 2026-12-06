@@ -7,7 +7,7 @@ var ki_above_threshold := false
 var full_flash := 0.0
 var portrait: Texture2D
 var portrait_region := Rect2()
-var font: Font = ThemeDB.fallback_font
+var font: Font = preload("res://assets/ui/brand/game_text.tres")
 const GOLD := Color("ffd23f")
 const INK := Color("151515")
 
@@ -15,7 +15,8 @@ func bind(source: Node) -> void:
 	health_ui = source
 	fighter = source._character_node
 	right_side = source.is_player_2
-	energy = fighter.current_energy / max_energy()
+	var cur_e = fighter.get("current_energy")
+	energy = (float(cur_e) if cur_e != null else 0.0) / max_energy()
 	ki_above_threshold = fighter.current_energy >= GameData.ULTIMATE_KI_COST
 	var id: String = fighter.data.id if fighter.data else "dummy"
 	if id == "goku_echo": id = "goku"
@@ -41,13 +42,18 @@ func max_energy() -> float:
 	return maxf(1,fighter.data.max_energy) if fighter.data else 100.0
 
 func ultimate_status() -> String:
-	var state: String = fighter.state_machine.current_state.name if fighter.state_machine and fighter.state_machine.current_state else ""
+	if not is_instance_valid(fighter) or not fighter.has_method("can_ultimate"):
+		return "unavailable"
+	var sm := fighter.get("state_machine") as Node
+	var state: String = sm.current_state.name if sm and sm.current_state else ""
 	if state == "Ultimate": return "active"
 	return "ready" if fighter.can_ultimate() and state in ["Idle","Walk"] else "unavailable"
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(fighter): return
-	energy = move_toward(energy,fighter.current_energy / max_energy(),delta*5)
+	var cur_e = fighter.get("current_energy")
+	if cur_e == null: return
+	energy = move_toward(energy, float(cur_e) / max_energy(), delta * 5.0)
 	full_flash = maxf(0,full_flash-delta)
 	queue_redraw()
 

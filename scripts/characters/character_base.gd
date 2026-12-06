@@ -183,6 +183,13 @@ func _process(delta: float) -> void:
 	if state_machine:
 		state_machine.process_update(delta)
 
+func _get_input_manager() -> Node:
+	return get_node_or_null("/root/InputManager")
+
+func _ultimate_ki_cost() -> float:
+	var gd := get_node_or_null("/root/GameData")
+	return gd.ULTIMATE_KI_COST if gd else 70.0
+
 func _update_dash_input(delta: float) -> void:
 	dash_cooldown = maxf(0.0, dash_cooldown - delta)
 	_dash_tap_remaining = maxf(0.0, _dash_tap_remaining - delta)
@@ -192,9 +199,12 @@ func _update_dash_input(delta: float) -> void:
 		_dash_tap_direction = 0
 		_dash_tap_remaining = 0.0
 		return
-	var left: bool = InputManager.is_action_just_pressed(player_id, "left")
-	var right: bool = InputManager.is_action_just_pressed(player_id, "right")
-	if InputManager.is_action_held(player_id, "left") and InputManager.is_action_held(player_id, "right"):
+	var im := _get_input_manager()
+	if not im:
+		return
+	var left: bool = im.is_action_just_pressed(player_id, "left")
+	var right: bool = im.is_action_just_pressed(player_id, "right")
+	if im.is_action_held(player_id, "left") and im.is_action_held(player_id, "right"):
 		_dash_tap_direction = 0
 		_dash_tap_remaining = 0.0
 		return
@@ -266,7 +276,8 @@ func apply_knockback(force: Vector2) -> void:
 func begin_guard() -> void:
 	perfect_guard_remaining=0
 	guard_counter_remaining=0
-	if perfect_guard_cooldown<=0 and InputManager.is_action_just_pressed(player_id,"block"):
+	var im := _get_input_manager()
+	if perfect_guard_cooldown<=0 and im and im.is_action_just_pressed(player_id,"block"):
 		perfect_guard_remaining=PERFECT_GUARD_WINDOW
 		perfect_guard_cooldown=PERFECT_GUARD_COOLDOWN
 
@@ -451,7 +462,10 @@ func end_transformation() -> void:
 
 	# Restaurar visual inmediatamente a la forma base
 	if state_machine and state_machine.current_state:
-		play_animation(state_machine.current_state.name.to_lower())
+		if state_machine.current_state.name in [&"Walk", &"Dash"]:
+			play_ground_movement_animation()
+		else:
+			play_animation(state_machine.current_state.name.to_lower())
 
 	emit_signal("transformation_ended")
 	print("[%s] 💨 Ki agotado (0 Ki). Fin de la transformación. Cooldown de %.1fs iniciado." % [name, _cooldown_timer])
@@ -467,8 +481,7 @@ func can_ultimate() -> bool:
 		return false
 	if current_health <= 0.0:
 		return false
-	var max_e: float = data.max_energy if data else 100.0
-	var cost: float = GameData.ULTIMATE_KI_COST if GameData else 70.0
+	var cost: float = _ultimate_ki_cost()
 	return current_energy >= cost
 
 ## Inicia el Ultimate: gasta todo el Ki, activa invulnerabilidad y emite señal Observer.
@@ -478,7 +491,7 @@ func begin_ultimate() -> bool:
 		print("[%s] ❌ No puede usar Ultimate (Requiere Ki lleno: %.1f/%.1f)" % [name, current_energy, max_e])
 		return false
 	var max_e: float = data.max_energy if data else 100.0
-	var cost: float = GameData.ULTIMATE_KI_COST if GameData else 70.0
+	var cost: float = _ultimate_ki_cost()
 	current_energy = max_e if _is_training_mode() else maxf(0.0, current_energy - cost)
 	emit_signal("energy_changed", current_energy, max_e)
 	invulnerable = true
@@ -494,6 +507,19 @@ func get_effective_speed() -> float:
 
 func get_effective_damage(base_damage: float) -> float:
 	return base_damage * _damage_mult
+
+func play_ground_movement_animation() -> void:
+	if not _animated_sprite or not _animated_sprite.sprite_frames:
+		return
+	var frames := _animated_sprite.sprite_frames
+	if is_transformed:
+		for prefix in ["transformed_", "ssj_", "sage_", "kurama_"]:
+			for gait in ["run", "walk"]:
+				var clip := str(prefix) + str(gait)
+				if frames.has_animation(clip):
+					play_animation(clip)
+					return
+	play_animation("run" if frames.has_animation("run") else "walk")
 
 ## Reproduce la animación adecuada. Si está transformado, busca prefijos ('transformed_', 'ssj_', 'sage_', 'kurama_').
 func play_animation(anim_name: String) -> void:

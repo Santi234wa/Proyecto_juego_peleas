@@ -155,7 +155,7 @@ func _ready() -> void:
 	var banner_visible = stage_instance.complete_layer.visible
 	var banner_text = stage_instance.complete_title.text
 
-	if rift_open and banner_visible and banner_text == "CAPÍTULO 1 COMPLETADO":
+	if rift_open and banner_visible and banner_text == "EL DESPERTAR · COMPLETADO":
 		print("  ✅ Grieta dimensional hacia el Torneo abierta en escena.")
 		print("  ✅ Pantalla final 'CAPÍTULO 1 COMPLETADO' mostrada con éxito.")
 		passed_tests += 1

@@ -254,6 +254,15 @@ func record_decision(chapter_id: String, option_id: String, target_chapter_id: S
 	if not target_chapter_id.is_empty():
 		advance_chapter(target_chapter_id)
 
+## The most recent route choice identifies this run; unlocked_endings is lifetime history.
+func current_route_ending() -> String:
+	for index in range(decisions.size() - 1, -1, -1):
+		var ending := str(decisions[index].get("ending_id", ""))
+		if ending in ["ending_a","ending_b"]:
+			return ending
+	# Older saves can have unlocked endings without a decision history.
+	return str(unlocked_endings.back()) if not unlocked_endings.is_empty() else "ending_b"
+
 ## Desbloquea un final alternativo (ej: 'ending_a', 'ending_b').
 func unlock_ending(ending_id: String) -> void:
 	if not ending_id in unlocked_endings:
